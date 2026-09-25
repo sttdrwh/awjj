@@ -179,3 +179,90 @@ export const BASELINE_EXPECTATIONS = Object.freeze({
   year: '2026',
 });
 
+export function analyzeDocument(filename, buffer) {
+  if (typeof filename !== 'string' || !filename.endsWith('.md')) {
+    throw new TypeError('analyzeDocument expects a .md filename');
+  }
+  const meta = parseFilename(filename);
+  const enc = detectEncoding(buffer);
+  if (!enc.valid) {
+    throw new Error(`Invalid UTF-8 encoding: ${filename}`);
+  }
+  const text = buffer.toString('utf8');
+  const lines = text.split(/\r?\n/);
+  const digestIndex = lines.findIndex((line) => line.includes(DIGEST_MARKER));
+  const promoIndex = lines.findIndex((line) => line.includes(PROMO_MARKER));
+  const promoEnd = digestIndex === -1 ? lines.length : digestIndex;
+  const promoBlock = lines.slice(0, promoEnd).join('\n');
+  const images = [...text.matchAll(IMAGE_RE)].map((m) => m[2]);
+  const links = extractLinks(text);
+  const digest = parseDigest(text);
+  const anomalies = [];
+  if (!meta) anomalies.push('filename-convention');
+  if (enc.bom) anomalies.push('utf8-bom');
+  if (detectLineEndings(text) !== 'LF') anomalies.push('non-lf-line-endings');
+  if (!digest.present) anomalies.push('missing-digest');
+  if (digest.itemCount !== BASELINE_EXPECTATIONS.digestItems) anomalies.push('digest-item-count');
+  if (digest.sources.some((s) => s === null)) anomalies.push('digest-missing-source');
+  const commitRefs = links.links.filter((l) => l.kind === 'reference' && l.url.includes('/commit/')).length;
+  const blobRefs = links.links.filter((l) => l.kind === 'reference' && l.url.includes('/blob/main/')).length;
+  if (commitRefs !== BASELINE_EXPECTATIONS.digestCommitRefs) anomalies.push('digest-commit-ref-count');
+  if (blobRefs !== BASELINE_EXPECTATIONS.digestBlobRefs) anomalies.push('digest-blob-ref-count');
+  if (links.counts.image !== BASELINE_EXPECTATIONS.imageLinks) anomalies.push('image-link-count');
+  if (links.counts.promotional !== 1) anomalies.push('promotional-link-count');
+  if (links.counts.invalid > 0) anomalies.push('invalid-link');
+  if (links.hosts.join(',') !== BASELINE_EXPECTATIONS.linkHosts.join(',')) anomalies.push('unexpected-link-hosts');
+
+  return {
+    ...(meta ?? { id: filename, year: null, tag: null, slug: null, column: null, filename }),
+    title: extractTitle(text),
+    bytes: buffer.length,
+    lines: lines.length - (text.endsWith('\r\n') || text.endsWith('\n') ? 1 : 0),
+    sha256: sha256(buffer),
+    encoding: enc.encoding,
+    bom: enc.bom,
+    lineEndings: detectLineEndings(text),
+    hasDigest: digest.present,
+    promoBlockSha256: sha256(promoBlock),
+    promoStartLine: promoIndex + 1,
+    digestStartLine: digestIndex + 1,
+    imageUrls: [...new Set(images)],
+    linkCounts: links.counts,
+    linkHosts: links.hosts,
+    digest: {
+      present: digest.present,
+      itemCount: digest.itemCount,
+      commitRefs,
+      blobRefs,
+      categories: digest.categories,
+      repeatedHeadlines: digest.repeatedHeadlines,
+    },
+    anomalies,
+    // Internal field stripped before JSON serialization.
+    lines,
+  };
+}
+
+/** Build the full baseline inventory for Markdown files in a directory. */
+export function buildInventory(rootDir = ROOT, generatedAt = '2026-10-23') {
+  const filenames = fs.readdirSync(rootDir)
+    .filter((name) => name.endsWith('.md'))
+    .sort((a, b) => a.localeCompare(b, 'zh-CN'));
+  const analyzed = filenames.map((name) => analyzeDocument(name, fs.readFileSync(path.join(rootDir, name))));
+  const duplicates = findDuplicatePatterns(analyzed);
+  const documents = analyzed.map(({ lines: _lines, ...record }) => record);
+  return {
+    schemaVersion: SCHEMA_VERSION,
+    generatedAt,
+    baseline: {
+      documentCount: documents.length,
+      root: '.',
+      encoding: 'utf-8',
+      lineEndings: 'CRLF',
+      ...duplicates,
+    },
+    documents,
+  };
+}
+
+/** Validate documents against the baseline inventory (or return fresh records with --refresh). */
