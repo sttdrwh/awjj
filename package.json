@@ -1,0 +1,16 @@
+{
+  "name": "manbo-column-content-baseline",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Content baseline, metadata conventions and auditing tools for the 10 legacy Markdown column documents.",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "inventory": "node scripts/content-audit.mjs inventory",
+    "inventory:refresh": "node scripts/content-audit.mjs inventory --refresh",
+    "validate": "node scripts/content-audit.mjs validate",
+    "test": "node --test test/*.test.mjs"
+  }
+}
