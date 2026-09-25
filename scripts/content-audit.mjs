@@ -65,3 +65,75 @@ export function detectLineEndings(text) {
   if (crlf > 0) return 'CRLF';
   return 'LF';
 }
+
+/** Extract the document headline from the first line, dropping promo wrappers. */
+export function extractTitle(text) {
+  const first = text.split(/\r?\n/, 1)[0] ?? '';
+  return first.replace(WRAPPER_RE, '').replace(/【网:\s*[^】]+】\s*$/u, '').trim();
+}
+
+/** Extract all HTTP(S) URLs and classify them by host and path role. */
+export function classifyLink(url) {
+  if (typeof url !== 'string' || url.trim() === '') {
+    return { url: String(url), host: '', kind: 'invalid' };
+  }
+  let parsed;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return { url, host: '', kind: 'invalid' };
+  }
+  const host = parsed.hostname;
+  if (!['http:', 'https:'].includes(parsed.protocol)) {
+    return { url, host, kind: 'invalid' };
+  }
+  if (host === 'i.postimg.cc') return { url, host, kind: 'image' };
+  if (host === 'github.com' && /^\/(commit|blob)\//u.test(parsed.pathname)) {
+    return { url, host, kind: 'reference' };
+  }
+  return { url, host, kind: 'promotional' };
+}
+
+export function extractLinks(text) {
+  if (typeof text !== 'string') {
+    throw new TypeError('extractLinks expects a string');
+  }
+  const links = [...new Set(text.match(LINK_RE) ?? [])].map(classifyLink);
+  const counts = { image: 0, reference: 0, promotional: 0, invalid: 0 };
+  for (const link of links) counts[link.kind] += 1;
+  return { counts, hosts: [...new Set(links.map((l) => l.host))].sort(), links };
+}
+
+/** Parse the "AI Builders Digest" headline/source pairs. */
+export function parseDigest(text) {
+  if (typeof text !== 'string') {
+    throw new TypeError('parseDigest expects a string');
+  }
+  const lines = text.split(/\r?\n/);
+  const start = lines.findIndex((line) => line.includes(DIGEST_MARKER));
+  const categories = {};
+  const headlines = [];
+  const sources = [];
+  if (start === -1) {
+    return { present: false, itemCount: 0, categories, repeatedHeadlines: 0, sources };
+  }
+  for (let i = start + 1; i < lines.length; i += 1) {
+    const head = DIGEST_HEADLINE_RE.exec(lines[i].trim());
+    if (!head) continue;
+    const category = head[1].trim();
+    const headline = head[2].trim();
+    categories[category] = (categories[category] ?? 0) + 1;
+    headlines.push(headline);
+    const next = (lines[i + 1] ?? '').trim();
+    const source = DIGEST_SOURCE_RE.exec(next);
+    sources.push(source ? source[1] : null);
+  }
+  const unique = new Set(headlines);
+  return {
+    present: true,
+    itemCount: headlines.length,
+    categories,
+    repeatedHeadlines: headlines.length - unique.size,
+    sources,
+  };
+}
