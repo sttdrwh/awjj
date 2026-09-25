@@ -1,0 +1,612 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-10-23",
+  "baseline": {
+    "documentCount": 10,
+    "root": ".",
+    "encoding": "utf-8",
+    "lineEndings": "CRLF",
+    "commonLineCount": 226,
+    "commonPromoBlockSha256": null,
+    "sharedImageUrls": [
+      "https://i.postimg.cc/25vtZ3Js/HF99-CC.jpg",
+      "https://i.postimg.cc/CKyPSS1k/89HF-VIP.jpg",
+      "https://i.postimg.cc/CMJQD3Pd/HF665-VIP.jpg",
+      "https://i.postimg.cc/WzpYC83s/67HF-CC.jpg",
+      "https://i.postimg.cc/Y0XDHFGM/HF266-VIP.jpg",
+      "https://i.postimg.cc/qM5DD8HL/78HF-VIP.jpg"
+    ]
+  },
+  "documents": [
+    {
+      "id": "2026-第一赋能-彩神x邀请码",
+      "year": "2026",
+      "tag": "第一赋能",
+      "slug": "彩神x邀请码",
+      "column": "曼波专栏",
+      "filename": "2026第一赋能：彩神x邀请码-曼波专栏.md",
+      "title": "彩神x邀请码",
+      "bytes": 60171,
+      "sha256": "1dfa1a4924e854fcc63fa9ebc1fbc2d0ae1c77fda7f8d7379fddffbeef497c78",
+      "encoding": "utf-8",
+      "bom": false,
+      "lineEndings": "CRLF",
+      "hasDigest": true,
+      "promoBlockSha256": "251d34576f8a05af9c331d3a0f16434f628dc5413faf4f69d76a19730f12f7ba",
+      "promoStartLine": 3,
+      "digestStartLine": 76,
+      "imageUrls": [
+        "https://i.postimg.cc/25vtZ3Js/HF99-CC.jpg",
+        "https://i.postimg.cc/WzpYC83s/67HF-CC.jpg",
+        "https://i.postimg.cc/Y0XDHFGM/HF266-VIP.jpg",
+        "https://i.postimg.cc/CMJQD3Pd/HF665-VIP.jpg",
+        "https://i.postimg.cc/qM5DD8HL/78HF-VIP.jpg",
+        "https://i.postimg.cc/CKyPSS1k/89HF-VIP.jpg"
+      ],
+      "linkCounts": {
+        "image": 6,
+        "reference": 0,
+        "promotional": 201,
+        "invalid": 0
+      },
+      "linkHosts": [
+        "github.com",
+        "i.postimg.cc",
+        "www.hf266.vip"
+      ],
+      "digest": {
+        "present": true,
+        "itemCount": 200,
+        "commitRefs": 0,
+        "blobRefs": 0,
+        "categories": {
+          "科技 AI": 30,
+          "房产理财": 26,
+          "汽车": 33,
+          "AI": 21,
+          "金融": 31,
+          "人工智能": 25,
+          "石油": 34
+        },
+        "repeatedHeadlines": 6
+      },
+      "anomalies": [
+        "non-lf-line-endings",
+        "digest-commit-ref-count",
+        "digest-blob-ref-count",
+        "promotional-link-count"
+      ]
+    },
+    {
+      "id": "2026-第一速览-大发聊天室计划网址",
+      "year": "2026",
+      "tag": "第一速览",
+      "slug": "大发聊天室计划网址",
+      "column": "曼波专栏",
+      "filename": "2026第一速览：大发聊天室计划网址-曼波专栏.md",
+      "title": "大发聊天室计划网址",
+      "bytes": 59926,
+      "sha256": "2339b6bcb1d5a38bb56e690fb65e1f4ae5fe2acd25c84f37455e03b8bc58807c",
+      "encoding": "utf-8",
+      "bom": false,
+      "lineEndings": "CRLF",
+      "hasDigest": true,
+      "promoBlockSha256": "32db9f6680d9ba37c03730f9b48dd401039e422e795e58a0d4d4d144ee2f1f88",
+      "promoStartLine": 3,
+      "digestStartLine": 76,
+      "imageUrls": [
+        "https://i.postimg.cc/25vtZ3Js/HF99-CC.jpg",
+        "https://i.postimg.cc/WzpYC83s/67HF-CC.jpg",
+        "https://i.postimg.cc/Y0XDHFGM/HF266-VIP.jpg",
+        "https://i.postimg.cc/CMJQD3Pd/HF665-VIP.jpg",
+        "https://i.postimg.cc/qM5DD8HL/78HF-VIP.jpg",
+        "https://i.postimg.cc/CKyPSS1k/89HF-VIP.jpg"
+      ],
+      "linkCounts": {
+        "image": 6,
+        "reference": 0,
+        "promotional": 201,
+        "invalid": 0
+      },
+      "linkHosts": [
+        "github.com",
+        "i.postimg.cc",
+        "www.hf266.vip"
+      ],
+      "digest": {
+        "present": true,
+        "itemCount": 200,
+        "commitRefs": 0,
+        "blobRefs": 0,
+        "categories": {
+          "科技 AI": 30,
+          "房产理财": 26,
+          "汽车": 33,
+          "AI": 21,
+          "金融": 31,
+          "人工智能": 25,
+          "石油": 34
+        },
+        "repeatedHeadlines": 6
+      },
+      "anomalies": [
+        "non-lf-line-endings",
+        "digest-commit-ref-count",
+        "digest-blob-ref-count",
+        "promotional-link-count"
+      ]
+    },
+    {
+      "id": "2026-第一系统-极速赛车计划软件排名",
+      "year": "2026",
+      "tag": "第一系统",
+      "slug": "极速赛车计划软件排名",
+      "column": "曼波专栏",
+      "filename": "2026第一系统：极速赛车计划软件排名-曼波专栏.md",
+      "title": "极速赛车计划软件排名",
+      "bytes": 58929,
+      "sha256": "ea7845bd90e675415e5b5756b7b4d4642a090b2787486c2d786a1deeceaf57c5",
+      "encoding": "utf-8",
+      "bom": false,
+      "lineEndings": "CRLF",
+      "hasDigest": true,
+      "promoBlockSha256": "255604505e2a10e0edfc7ddf283723f3f80dcb1551208f5f324d05e6232df029",
+      "promoStartLine": 3,
+      "digestStartLine": 76,
+      "imageUrls": [
+        "https://i.postimg.cc/25vtZ3Js/HF99-CC.jpg",
+        "https://i.postimg.cc/WzpYC83s/67HF-CC.jpg",
+        "https://i.postimg.cc/Y0XDHFGM/HF266-VIP.jpg",
+        "https://i.postimg.cc/CMJQD3Pd/HF665-VIP.jpg",
+        "https://i.postimg.cc/qM5DD8HL/78HF-VIP.jpg",
+        "https://i.postimg.cc/CKyPSS1k/89HF-VIP.jpg"
+      ],
+      "linkCounts": {
+        "image": 6,
+        "reference": 0,
+        "promotional": 201,
+        "invalid": 0
+      },
+      "linkHosts": [
+        "github.com",
+        "i.postimg.cc",
+        "www.hf266.vip"
+      ],
+      "digest": {
+        "present": true,
+        "itemCount": 200,
+        "commitRefs": 0,
+        "blobRefs": 0,
+        "categories": {
+          "科技 AI": 30,
+          "房产理财": 26,
+          "汽车": 33,
+          "AI": 21,
+          "金融": 31,
+          "人工智能": 25,
+          "石油": 34
+        },
+        "repeatedHeadlines": 6
+      },
+      "anomalies": [
+        "non-lf-line-endings",
+        "digest-commit-ref-count",
+        "digest-blob-ref-count",
+        "promotional-link-count"
+      ]
+    },
+    {
+      "id": "2026-官方共创-快3计划导师靠怎么赚钱",
+      "year": "2026",
+      "tag": "官方共创",
+      "slug": "快3计划导师靠怎么赚钱",
+      "column": "曼波专栏",
+      "filename": "2026官方共创：快3计划导师靠怎么赚钱-曼波专栏.md",
+      "title": "快3计划导师靠怎么赚钱",
+      "bytes": 58695,
+      "sha256": "8f2fa93c331686ebdbea55676aadb6aeb757ec0e132dee8e292b85c9653ac44e",
+      "encoding": "utf-8",
+      "bom": false,
+      "lineEndings": "CRLF",
+      "hasDigest": true,
+      "promoBlockSha256": "7f3e2e77919450ec0fa34af914120e6724b85d48adeb3d5652b5da6dd2f2a49b",
+      "promoStartLine": 3,
+      "digestStartLine": 76,
+      "imageUrls": [
+        "https://i.postimg.cc/25vtZ3Js/HF99-CC.jpg",
+        "https://i.postimg.cc/WzpYC83s/67HF-CC.jpg",
+        "https://i.postimg.cc/Y0XDHFGM/HF266-VIP.jpg",
+        "https://i.postimg.cc/CMJQD3Pd/HF665-VIP.jpg",
+        "https://i.postimg.cc/qM5DD8HL/78HF-VIP.jpg",
+        "https://i.postimg.cc/CKyPSS1k/89HF-VIP.jpg"
+      ],
+      "linkCounts": {
+        "image": 6,
+        "reference": 0,
+        "promotional": 201,
+        "invalid": 0
+      },
+      "linkHosts": [
+        "github.com",
+        "i.postimg.cc",
+        "www.hf266.vip"
+      ],
+      "digest": {
+        "present": true,
+        "itemCount": 200,
+        "commitRefs": 0,
+        "blobRefs": 0,
+        "categories": {
+          "科技 AI": 30,
+          "房产理财": 26,
+          "汽车": 33,
+          "AI": 21,
+          "金融": 31,
+          "人工智能": 25,
+          "石油": 34
+        },
+        "repeatedHeadlines": 6
+      },
+      "anomalies": [
+        "non-lf-line-endings",
+        "digest-commit-ref-count",
+        "digest-blob-ref-count",
+        "promotional-link-count"
+      ]
+    },
+    {
+      "id": "2026-科普引爆-极速pk10",
+      "year": "2026",
+      "tag": "科普引爆",
+      "slug": "极速pk10",
+      "column": "曼波专栏",
+      "filename": "2026科普引爆：极速pk10-曼波专栏.md",
+      "title": "极速pk10",
+      "bytes": 58568,
+      "sha256": "e015748ef17d0eae4cfa0a5ffa255aeefffb5e5a4e4d5be0c2431ceac0cd8e8c",
+      "encoding": "utf-8",
+      "bom": false,
+      "lineEndings": "CRLF",
+      "hasDigest": true,
+      "promoBlockSha256": "7c58deb37d4e383803580706f6b7a6e9b8debdd427f21debf7e63e320ad0a3f1",
+      "promoStartLine": 3,
+      "digestStartLine": 76,
+      "imageUrls": [
+        "https://i.postimg.cc/25vtZ3Js/HF99-CC.jpg",
+        "https://i.postimg.cc/WzpYC83s/67HF-CC.jpg",
+        "https://i.postimg.cc/Y0XDHFGM/HF266-VIP.jpg",
+        "https://i.postimg.cc/CMJQD3Pd/HF665-VIP.jpg",
+        "https://i.postimg.cc/qM5DD8HL/78HF-VIP.jpg",
+        "https://i.postimg.cc/CKyPSS1k/89HF-VIP.jpg"
+      ],
+      "linkCounts": {
+        "image": 6,
+        "reference": 0,
+        "promotional": 201,
+        "invalid": 0
+      },
+      "linkHosts": [
+        "github.com",
+        "i.postimg.cc",
+        "www.hf266.vip"
+      ],
+      "digest": {
+        "present": true,
+        "itemCount": 200,
+        "commitRefs": 0,
+        "blobRefs": 0,
+        "categories": {
+          "科技 AI": 30,
+          "房产理财": 26,
+          "汽车": 33,
+          "AI": 21,
+          "金融": 31,
+          "人工智能": 25,
+          "石油": 34
+        },
+        "repeatedHeadlines": 6
+      },
+      "anomalies": [
+        "non-lf-line-endings",
+        "digest-commit-ref-count",
+        "digest-blob-ref-count",
+        "promotional-link-count"
+      ]
+    },
+    {
+      "id": "2026-秒懂头条-极速赛车前五技巧",
+      "year": "2026",
+      "tag": "秒懂头条",
+      "slug": "极速赛车前五技巧",
+      "column": "曼波专栏",
+      "filename": "2026秒懂头条：极速赛车前五技巧-曼波专栏.md",
+      "title": "极速赛车前五技巧",
+      "bytes": 59360,
+      "sha256": "110ba5fdab57bcfcb37ba392c12f7591d31f2ad23a790cf9da7ca460b5adfc5c",
+      "encoding": "utf-8",
+      "bom": false,
+      "lineEndings": "CRLF",
+      "hasDigest": true,
+      "promoBlockSha256": "ae6bddaf60bdea79dc9393e90e0c0f46a2fba014fa23303e8904431c3faa0b85",
+      "promoStartLine": 3,
+      "digestStartLine": 76,
+      "imageUrls": [
+        "https://i.postimg.cc/25vtZ3Js/HF99-CC.jpg",
+        "https://i.postimg.cc/WzpYC83s/67HF-CC.jpg",
+        "https://i.postimg.cc/Y0XDHFGM/HF266-VIP.jpg",
+        "https://i.postimg.cc/CMJQD3Pd/HF665-VIP.jpg",
+        "https://i.postimg.cc/qM5DD8HL/78HF-VIP.jpg",
+        "https://i.postimg.cc/CKyPSS1k/89HF-VIP.jpg"
+      ],
+      "linkCounts": {
+        "image": 6,
+        "reference": 0,
+        "promotional": 201,
+        "invalid": 0
+      },
+      "linkHosts": [
+        "github.com",
+        "i.postimg.cc",
+        "www.hf266.vip"
+      ],
+      "digest": {
+        "present": true,
+        "itemCount": 200,
+        "commitRefs": 0,
+        "blobRefs": 0,
+        "categories": {
+          "科技 AI": 30,
+          "房产理财": 26,
+          "汽车": 33,
+          "AI": 21,
+          "金融": 31,
+          "人工智能": 25,
+          "石油": 34
+        },
+        "repeatedHeadlines": 6
+      },
+      "anomalies": [
+        "non-lf-line-endings",
+        "digest-commit-ref-count",
+        "digest-blob-ref-count",
+        "promotional-link-count"
+      ]
+    },
+    {
+      "id": "2026-数据报告-北京赛车PK10漏洞",
+      "year": "2026",
+      "tag": "数据报告",
+      "slug": "北京赛车PK10漏洞",
+      "column": "曼波专栏",
+      "filename": "2026数据报告：北京赛车PK10漏洞-曼波专栏.md",
+      "title": "北京赛车PK10漏洞",
+      "bytes": 59964,
+      "sha256": "8e0e6420c86f42701d01b7f8b34c1a49874fd6e5dd5bb7c357fc2df1eb0f6ef2",
+      "encoding": "utf-8",
+      "bom": false,
+      "lineEndings": "CRLF",
+      "hasDigest": true,
+      "promoBlockSha256": "2a7e06a564610cdefd4a83cd83d870083922bc29ebf4bd276fb94bfb3a62ab6d",
+      "promoStartLine": 3,
+      "digestStartLine": 76,
+      "imageUrls": [
+        "https://i.postimg.cc/25vtZ3Js/HF99-CC.jpg",
+        "https://i.postimg.cc/WzpYC83s/67HF-CC.jpg",
+        "https://i.postimg.cc/Y0XDHFGM/HF266-VIP.jpg",
+        "https://i.postimg.cc/CMJQD3Pd/HF665-VIP.jpg",
+        "https://i.postimg.cc/qM5DD8HL/78HF-VIP.jpg",
+        "https://i.postimg.cc/CKyPSS1k/89HF-VIP.jpg"
+      ],
+      "linkCounts": {
+        "image": 6,
+        "reference": 0,
+        "promotional": 201,
+        "invalid": 0
+      },
+      "linkHosts": [
+        "github.com",
+        "i.postimg.cc",
+        "www.hf266.vip"
+      ],
+      "digest": {
+        "present": true,
+        "itemCount": 200,
+        "commitRefs": 0,
+        "blobRefs": 0,
+        "categories": {
+          "科技 AI": 30,
+          "房产理财": 26,
+          "汽车": 33,
+          "AI": 21,
+          "金融": 31,
+          "人工智能": 25,
+          "石油": 34
+        },
+        "repeatedHeadlines": 6
+      },
+      "anomalies": [
+        "non-lf-line-endings",
+        "digest-commit-ref-count",
+        "digest-blob-ref-count",
+        "promotional-link-count"
+      ]
+    },
+    {
+      "id": "2026-探秘-极速赛车正规平台",
+      "year": "2026",
+      "tag": "探秘",
+      "slug": "极速赛车正规平台",
+      "column": "曼波专栏",
+      "filename": "2026探秘：极速赛车正规平台-曼波专栏.md",
+      "title": "极速赛车正规平台",
+      "bytes": 59955,
+      "sha256": "2b2677974876ac58eb276ae5b49946b9ae5042cae5b1abafc70954ed001b6312",
+      "encoding": "utf-8",
+      "bom": false,
+      "lineEndings": "CRLF",
+      "hasDigest": true,
+      "promoBlockSha256": "c6eac9a795a9f514b6d0eb6dfae70c155c22596e05c16275c5b85c92a3c69dcd",
+      "promoStartLine": 3,
+      "digestStartLine": 76,
+      "imageUrls": [
+        "https://i.postimg.cc/25vtZ3Js/HF99-CC.jpg",
+        "https://i.postimg.cc/WzpYC83s/67HF-CC.jpg",
+        "https://i.postimg.cc/Y0XDHFGM/HF266-VIP.jpg",
+        "https://i.postimg.cc/CMJQD3Pd/HF665-VIP.jpg",
+        "https://i.postimg.cc/qM5DD8HL/78HF-VIP.jpg",
+        "https://i.postimg.cc/CKyPSS1k/89HF-VIP.jpg"
+      ],
+      "linkCounts": {
+        "image": 6,
+        "reference": 0,
+        "promotional": 201,
+        "invalid": 0
+      },
+      "linkHosts": [
+        "github.com",
+        "i.postimg.cc",
+        "www.hf266.vip"
+      ],
+      "digest": {
+        "present": true,
+        "itemCount": 200,
+        "commitRefs": 0,
+        "blobRefs": 0,
+        "categories": {
+          "科技 AI": 30,
+          "房产理财": 26,
+          "汽车": 33,
+          "AI": 21,
+          "金融": 31,
+          "人工智能": 25,
+          "石油": 34
+        },
+        "repeatedHeadlines": 6
+      },
+      "anomalies": [
+        "non-lf-line-endings",
+        "digest-commit-ref-count",
+        "digest-blob-ref-count",
+        "promotional-link-count"
+      ]
+    },
+    {
+      "id": "2026-优质精选-大小单双旗下的平台",
+      "year": "2026",
+      "tag": "优质精选",
+      "slug": "大小单双旗下的平台",
+      "column": "曼波专栏",
+      "filename": "2026优质精选：大小单双旗下的平台-曼波专栏.md",
+      "title": "大小单双旗下的平台",
+      "bytes": 60284,
+      "sha256": "9c5561cc8850358de53e44d9ceeb66b3fcab2819ae22f708613dc8ae1af22df4",
+      "encoding": "utf-8",
+      "bom": false,
+      "lineEndings": "CRLF",
+      "hasDigest": true,
+      "promoBlockSha256": "68045ac37d8167921fa26b9ebe8131984753f58d09e5d4f3c9fc240341db0854",
+      "promoStartLine": 3,
+      "digestStartLine": 76,
+      "imageUrls": [
+        "https://i.postimg.cc/25vtZ3Js/HF99-CC.jpg",
+        "https://i.postimg.cc/WzpYC83s/67HF-CC.jpg",
+        "https://i.postimg.cc/Y0XDHFGM/HF266-VIP.jpg",
+        "https://i.postimg.cc/CMJQD3Pd/HF665-VIP.jpg",
+        "https://i.postimg.cc/qM5DD8HL/78HF-VIP.jpg",
+        "https://i.postimg.cc/CKyPSS1k/89HF-VIP.jpg"
+      ],
+      "linkCounts": {
+        "image": 6,
+        "reference": 0,
+        "promotional": 201,
+        "invalid": 0
+      },
+      "linkHosts": [
+        "github.com",
+        "i.postimg.cc",
+        "www.hf266.vip"
+      ],
+      "digest": {
+        "present": true,
+        "itemCount": 200,
+        "commitRefs": 0,
+        "blobRefs": 0,
+        "categories": {
+          "科技 AI": 30,
+          "房产理财": 26,
+          "汽车": 33,
+          "AI": 21,
+          "金融": 31,
+          "人工智能": 25,
+          "石油": 34
+        },
+        "repeatedHeadlines": 6
+      },
+      "anomalies": [
+        "non-lf-line-endings",
+        "digest-commit-ref-count",
+        "digest-blob-ref-count",
+        "promotional-link-count"
+      ]
+    },
+    {
+      "id": "2026-智能选号-冠亚和值技巧",
+      "year": "2026",
+      "tag": "智能选号",
+      "slug": "冠亚和值技巧",
+      "column": "曼波专栏",
+      "filename": "2026智能选号：冠亚和值技巧-曼波专栏.md",
+      "title": "冠亚和值技巧",
+      "bytes": 58723,
+      "sha256": "a231206b4dfd8a32c3ee1eb966f159f2314742e71f31b22b4f0734e9d0d0db51",
+      "encoding": "utf-8",
+      "bom": false,
+      "lineEndings": "CRLF",
+      "hasDigest": true,
+      "promoBlockSha256": "be26651de6308afbe4e3b142f68cc5c0bf577522ac647708cf65930bd88a3072",
+      "promoStartLine": 3,
+      "digestStartLine": 76,
+      "imageUrls": [
+        "https://i.postimg.cc/25vtZ3Js/HF99-CC.jpg",
+        "https://i.postimg.cc/WzpYC83s/67HF-CC.jpg",
+        "https://i.postimg.cc/Y0XDHFGM/HF266-VIP.jpg",
+        "https://i.postimg.cc/CMJQD3Pd/HF665-VIP.jpg",
+        "https://i.postimg.cc/qM5DD8HL/78HF-VIP.jpg",
+        "https://i.postimg.cc/CKyPSS1k/89HF-VIP.jpg"
+      ],
+      "linkCounts": {
+        "image": 6,
+        "reference": 0,
+        "promotional": 201,
+        "invalid": 0
+      },
+      "linkHosts": [
+        "github.com",
+        "i.postimg.cc",
+        "www.hf266.vip"
+      ],
+      "digest": {
+        "present": true,
+        "itemCount": 200,
+        "commitRefs": 0,
+        "blobRefs": 0,
+        "categories": {
+          "科技 AI": 30,
+          "房产理财": 26,
+          "汽车": 33,
+          "AI": 21,
+          "金融": 31,
+          "人工智能": 25,
+          "石油": 34
+        },
+        "repeatedHeadlines": 6
+      },
+      "anomalies": [
+        "non-lf-line-endings",
+        "digest-commit-ref-count",
+        "digest-blob-ref-count",
+        "promotional-link-count"
+      ]
+    }
+  ]
+}
