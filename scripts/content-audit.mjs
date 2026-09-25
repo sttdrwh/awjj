@@ -137,3 +137,45 @@ export function parseDigest(text) {
     sources,
   };
 }
+
+/** Compute lines shared verbatim by every document, plus salient duplicate counts. */
+export function findDuplicatePatterns(documents) {
+  if (!Array.isArray(documents)) {
+    throw new TypeError('findDuplicatePatterns expects an array of analyzed documents');
+  }
+  if (documents.length === 0) {
+    return { commonLineCount: 0, commonPromoBlockSha256: null, sharedImageUrls: [] };
+  }
+  const sets = documents.map((doc) => {
+    if (!Array.isArray(doc.lines)) {
+      throw new TypeError('Each analyzed document must provide a lines array');
+    }
+    return new Set(doc.lines);
+  });
+  const commonLines = [...sets[0]].filter((line) => line.trim() !== '' && sets.every((s) => s.has(line)));
+  const promoBlocks = documents.map((doc) => doc.promoBlockSha256);
+  const sharedPromo = promoBlocks.every((hash) => hash === promoBlocks[0]) ? promoBlocks[0] : null;
+  const imageSets = documents.map((doc) => new Set(doc.imageUrls));
+  const sharedImages = [...imageSets[0]].filter((url) => imageSets.every((s) => s.has(url))).sort();
+  return {
+    commonLineCount: commonLines.length,
+    commonPromoBlockSha256: sharedPromo,
+    sharedImageUrls: sharedImages,
+  };
+}
+
+function sha256(value) {
+  return crypto.createHash('sha256').update(value, 'utf8').digest('hex');
+}
+
+/** Analyze one UTF-8 Markdown document into a canonical metadata record. */
+export const BASELINE_EXPECTATIONS = Object.freeze({
+  digestItems: 200,
+  digestCommitRefs: 100,
+  digestBlobRefs: 100,
+  imageLinks: 6,
+  linkHosts: ['github.com', 'i.postimg.cc', 'www.hf266.vip'],
+  column: '曼波专栏',
+  year: '2026',
+});
+
