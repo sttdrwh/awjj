@@ -266,3 +266,72 @@ export function buildInventory(rootDir = ROOT, generatedAt = '2026-10-23') {
 }
 
 /** Validate documents against the baseline inventory (or return fresh records with --refresh). */
+export function validateDocuments(rootDir = ROOT, baseline = null) {
+  const current = buildInventory(rootDir, baseline?.generatedAt ?? '2026-10-23');
+  const errors = [];
+  if (baseline) {
+    if (current.documents.length !== baseline.documents.length) {
+      errors.push(`Document count drift: expected ${baseline.documents.length}, found ${current.documents.length}`);
+    }
+    const byFile = new Map(baseline.documents.map((doc) => [doc.filename, doc]));
+    for (const doc of current.documents) {
+      const expected = byFile.get(doc.filename);
+      if (!expected) {
+        errors.push(`Unexpected document: ${doc.filename}`);
+        continue;
+      }
+      if (doc.sha256 !== expected.sha256) errors.push(`Checksum drift: ${doc.filename}`);
+      if (doc.title !== expected.title) errors.push(`Title drift: ${doc.filename}`);
+      if (doc.linkCounts.reference !== expected.linkCounts.reference) {
+        errors.push(`Reference link count drift: ${doc.filename}`);
+      }
+    }
+  }
+  for (const doc of current.documents) {
+    if (doc.anomalies.length > 0) {
+      errors.push(`${doc.filename}: ${doc.anomalies.join(', ')}`);
+    }
+  }
+  return { current, errors };
+}
+
+function main() {
+  const [command = 'validate', ...args] = process.argv.slice(2);
+  const refresh = args.includes('--refresh');
+  if (!['inventory', 'validate'].includes(command)) {
+    console.error(`Unknown command: ${command}. Use "inventory" or "validate".`);
+    process.exitCode = 2;
+    return;
+  }
+  const baseline = refresh || !fs.existsSync(INVENTORY_PATH)
+    ? null
+    : JSON.parse(fs.readFileSync(INVENTORY_PATH, 'utf8'));
+  const { current, errors } = validateDocuments(ROOT, baseline);
+  if (command === 'inventory') {
+    if (baseline && errors.length > 0) {
+      console.error('Baseline drift detected; use --refresh to regenerate:');
+      for (const error of errors) console.error(`  - ${error}`);
+      process.exitCode = 1;
+      return;
+    }
+    if (!baseline || refresh) {
+      fs.mkdirSync(path.dirname(INVENTORY_PATH), { recursive: true });
+      fs.writeFileSync(INVENTORY_PATH, `${JSON.stringify(current, null, 2)}\n`, 'utf8');
+      console.log(`Wrote baseline inventory: ${current.documents.length} documents`);
+    } else {
+      console.log(`Baseline inventory matches: ${current.documents.length} documents`);
+    }
+    return;
+  }
+  if (errors.length > 0) {
+    console.error('Validation failed:');
+    for (const error of errors) console.error(`  - ${error}`);
+    process.exitCode = 1;
+    return;
+  }
+  console.log(`Validation passed: ${current.documents.length} documents, ${current.baseline.commonLineCount} shared lines`);
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main();
+}
