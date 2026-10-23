@@ -104,3 +104,19 @@ export function parseFrontmatter(text) {
   if (body.startsWith('\n')) body = body.slice(1);
   return { frontmatter, body };
 }
+
+/** Render a frontmatter block followed by the original body. */
+export function renderFrontmatter(frontmatter, body) {
+  const lines = ['---'];
+  for (const [key, value] of Object.entries(frontmatter)) {
+    if (Array.isArray(value)) {
+      lines.push(`${key}: [${value.map((item) => yamlQuote(String(item))).join(', ')}]`);
+    } else if (value === null || value === undefined) {
+      lines.push(`${key}:`);
+    } else {
+      lines.push(`${key}: ${yamlQuote(String(value))}`);
+    }
+  }
+  lines.push('---', '');
+  return `${lines.join('\n')}${body.replace(/^\n+/u, '')}`;
+}
