@@ -1,0 +1,25 @@
+/**
+ * Stable ASCII slug generation for legacy Chinese article filenames.
+ *
+ * Slugs are derived from the canonical document id (`<year>-<tag>-<slug>`)
+ * so that a migration is deterministic and reproducible across machines.
+ * Unknown characters are transliterated via a pinned Unicode code-point map
+ * rather than being dropped, keeping every slug unique and stable.
+ */
+
+/** Pinned CJK -> pinyin mapping for characters appearing in the 2026 corpus. */
+export const PINYIN_MAP = Object.freeze({
+  一: 'yi', 下: 'xia', 中: 'zhong', 么: 'me', 五: 'wu', 亚: 'ya', 京: 'jing',
+  件: 'jian', 优: 'you', 值: 'zhi', 共: 'gong', 冠: 'guan', 划: 'hua',
+  创: 'chuang', 前: 'qian', 北: 'bei', 单: 'dan', 双: 'shuang', 发: 'fa',
+  台: 'tai', 号: 'hao', 名: 'ming', 告: 'gao', 和: 'he', 址: 'zhi', 大: 'da',
+  天: 'tian', 头: 'tou', 官: 'guan', 室: 'shi', 导: 'dao', 小: 'xiao',
+  巧: 'qiao', 师: 'shi', 平: 'ping', 引: 'yin', 彩: 'cai', 快: 'kuai',
+  怎: 'zen', 懂: 'dong', 技: 'ji', 报: 'bao', 据: 'ju', 排: 'pai', 探: 'tan',
+  数: 'shu', 方: 'fang', 旗: 'qi', 普: 'pu', 智: 'zhi', 条: 'tiao', 极: 'ji',
+  正: 'zheng', 洞: 'dong', 漏: 'lou', 爆: 'bao', 的: 'de', 码: 'ma', 神: 'shen',
+  科: 'ke', 秒: 'miao', 秘: 'mi', 第: 'di', 精: 'jing', 系: 'xi', 统: 'tong',
+  网: 'wang', 聊: 'liao', 能: 'neng', 规: 'gui', 览: 'lan', 计: 'ji',
+  请: 'qing', 质: 'zhi', 赋: 'fu', 赚: 'zhuan', 赛: 'sai', 车: 'che',
+  软: 'ruan', 选: 'xuan', 速: 'su', 邀: 'yao', 钱: 'qian', 靠: 'kao',
+});
