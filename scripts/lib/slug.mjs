@@ -23,3 +23,26 @@ export const PINYIN_MAP = Object.freeze({
   请: 'qing', 质: 'zhi', 赋: 'fu', 赚: 'zhuan', 赛: 'sai', 车: 'che',
   软: 'ruan', 选: 'xuan', 速: 'su', 邀: 'yao', 钱: 'qian', 靠: 'kao',
 });
+
+/**
+ * Convert arbitrary text into a lowercase, path-safe ASCII slug.
+ * Latin/digits are preserved, CJK characters use PINYIN_MAP, and any other
+ * character becomes a hyphen separator. Leading/trailing/repeated hyphens
+ * are collapsed.
+ */
+export function toAsciiSlug(text) {
+  if (typeof text !== 'string') {
+    throw new TypeError('toAsciiSlug expects a string');
+  }
+  let out = '';
+  for (const ch of text.toLowerCase()) {
+    if (/^[a-z0-9]+$/u.test(ch)) {
+      out += ch;
+    } else if (Object.hasOwn(PINYIN_MAP, ch)) {
+      out += PINYIN_MAP[ch];
+    } else {
+      out += '-';
+    }
+  }
+  return out.replace(/-+/gu, '-').replace(/^-|-$/gu, '');
+}
