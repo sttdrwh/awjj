@@ -68,3 +68,39 @@ export function yamlQuote(value) {
 }
 
 /** Parse a minimal YAML frontmatter block (string scalars + inline arrays). */
+export function parseFrontmatter(text) {
+  if (typeof text !== 'string') {
+    throw new TypeError('parseFrontmatter expects a string');
+  }
+  const normalized = text.replace(/\r\n/gu, '\n');
+  if (!normalized.startsWith('---\n')) {
+    return { frontmatter: null, body: normalized };
+  }
+  const end = normalized.indexOf('\n---', 4);
+  if (end === -1) {
+    throw new Error('Unterminated YAML frontmatter block');
+  }
+  const block = normalized.slice(4, end);
+  const frontmatter = {};
+  for (const line of block.split('\n')) {
+    if (line.trim() === '' || line.startsWith('#')) continue;
+    const match = /^([A-Za-z0-9_-]+):\s*(.*)$/u.exec(line);
+    if (!match) {
+      throw new Error(`Invalid frontmatter line: ${line}`);
+    }
+    const [, key, raw] = match;
+    const value = raw.trim();
+    if (value.startsWith('"') && value.endsWith('"')) {
+      frontmatter[key] = JSON.parse(value);
+    } else if (value.startsWith('[') && value.endsWith(']')) {
+      frontmatter[key] = value.slice(1, -1).split(',').map((item) => item.trim().replace(/^"|"$/gu, '')).filter(Boolean);
+    } else if (value !== '') {
+      frontmatter[key] = value;
+    } else {
+      frontmatter[key] = null;
+    }
+  }
+  let body = normalized.slice(end + 4);
+  if (body.startsWith('\n')) body = body.slice(1);
+  return { frontmatter, body };
+}
