@@ -46,3 +46,25 @@ export function toAsciiSlug(text) {
   }
   return out.replace(/-+/gu, '-').replace(/^-|-$/gu, '');
 }
+
+/** Build the stable migration slug for a parsed legacy filename record. */
+export function buildArticleSlug(meta) {
+  if (!meta || typeof meta.year !== 'string' || typeof meta.tag !== 'string' || typeof meta.slug !== 'string') {
+    throw new TypeError('buildArticleSlug expects parsed filename metadata');
+  }
+  const parts = [toAsciiSlug(meta.year), toAsciiSlug(meta.tag), toAsciiSlug(meta.slug)];
+  if (parts.some((part) => part === '')) {
+    throw new Error(`Unable to derive stable slug for: ${meta.filename ?? meta.id}`);
+  }
+  return parts.join('-');
+}
+
+/** Escape a string for safe embedding in YAML double-quoted scalars. */
+export function yamlQuote(value) {
+  if (typeof value !== 'string') {
+    throw new TypeError('yamlQuote expects a string');
+  }
+  return `"${value.replace(/\\/gu, '\\\\').replace(/"/gu, '\\"').replace(/\r/gu, '\\r').replace(/\n/gu, '\\n')}"`;
+}
+
+/** Parse a minimal YAML frontmatter block (string scalars + inline arrays). */
