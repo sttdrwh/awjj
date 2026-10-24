@@ -71,3 +71,92 @@ function readBaseline(rootDir) {
   }
   return parsed;
 }
+
+/**
+ * Build the migration plan for all legacy root-level Markdown documents.
+ * Returns { entries, errors } without touching the filesystem.
+ */
+export function buildMigrationPlan(rootDir = ROOT, options = {}) {
+  const baseline = options.baseline === undefined ? readBaseline(rootDir) : options.baseline;
+  const filenames = fs.readdirSync(rootDir)
+    .filter((name) => name.endsWith('.md'))
+    .sort((a, b) => a.localeCompare(b, 'zh-CN'));
+
+  const errors = [];
+  const entries = [];
+  const seenSlugs = new Set();
+  const baselineByName = new Map((baseline?.documents ?? []).map((doc) => [doc.filename, doc]));
+
+  for (const filename of filenames) {
+    const meta = parseFilename(filename);
+    if (!meta) {
+      errors.push(`Filename does not match legacy convention: ${filename}`);
+      continue;
+    }
+    const filePath = path.join(rootDir, filename);
+    const buffer = fs.readFileSync(filePath);
+    let analyzed;
+    try {
+      analyzed = analyzeDocument(filename, buffer);
+    } catch (error) {
+      errors.push(`${filename}: ${error.message}`);
+      continue;
+    }
+    const expected = baselineByName.get(filename);
+    if (expected && analyzed.sha256 !== expected.sha256) {
+      errors.push(`Checksum drift vs inventory.json: ${filename}`);
+      continue;
+    }
+    const title = extractTitle(buffer.toString('utf8'));
+    if (!title) {
+      errors.push(`Empty headline: ${filename}`);
+      continue;
+    }
+    if (expected && title !== expected.title) {
+      errors.push(`Title drift vs inventory.json: ${filename}`);
+      continue;
+    }
+    let slug;
+    try {
+      slug = buildArticleSlug(meta);
+    } catch (error) {
+      errors.push(`${filename}: ${error.message}`);
+      continue;
+    }
+    if (seenSlugs.has(slug)) {
+      errors.push(`Duplicate generated slug: ${slug}`);
+      continue;
+    }
+    seenSlugs.add(slug);
+    const body = buffer.toString('utf8').replace(/\r\n/gu, '\n').replace(/^\uFEFF/u, '');
+    const frontmatter = {
+      title,
+      slug,
+      id: meta.id,
+      year: meta.year,
+      tag: meta.tag,
+      column: meta.column,
+      source_path: filename,
+      source_sha256: analyzed.sha256,
+      migrated_at: options.migratedAt ?? MIGRATED_AT,
+    };
+    entries.push({
+      id: meta.id,
+      oldPath: filename,
+      newPath: `${ARTICLES_DIR}/${slug}.md`,
+      slug,
+      title,
+      year: meta.year,
+      tag: meta.tag,
+      column: meta.column,
+      sourceSha256: analyzed.sha256,
+      contentSha256: sha256(renderFrontmatter(frontmatter, body)),
+      bodySha256: sha256(body),
+      frontmatter,
+    });
+  }
+  if (baseline && entries.length !== baseline.documents.length) {
+    errors.push(`Expected ${baseline.documents.length} legacy documents, planned ${entries.length}`);
+  }
+  return { entries, errors };
+}
