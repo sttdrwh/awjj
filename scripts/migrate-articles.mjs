@@ -160,3 +160,36 @@ export function buildMigrationPlan(rootDir = ROOT, options = {}) {
   }
   return { entries, errors };
 }
+
+/** Build the serializable migration-map.json document from plan entries. */
+export function buildMigrationMap(entries, generatedAt = MIGRATED_AT, baseline = null) {
+  const byOldPath = {};
+  const byId = {};
+  for (const entry of entries) {
+    byOldPath[entry.oldPath] = entry.newPath;
+    byId[entry.id] = entry.newPath;
+  }
+  return {
+    schemaVersion: MIGRATION_SCHEMA_VERSION,
+    generatedAt,
+    sourceInventory: 'content/inventory.json',
+    sourceSchemaVersion: baseline?.schemaVersion ?? '1.0.0',
+    destinationRoot: ARTICLES_DIR,
+    articleCount: entries.length,
+    entries: entries.map(({ frontmatter: _frontmatter, ...record }) => record),
+    byOldPath,
+    byId,
+  };
+}
+
+function writeJsonAtomic(filePath, data) {
+  fs.mkdirSync(path.dirname(filePath), { recursive: true });
+  const temp = `${filePath}.tmp`;
+  fs.writeFileSync(temp, `${JSON.stringify(data, null, 2)}\n`, 'utf8');
+  fs.renameSync(temp, filePath);
+}
+
+/**
+ * Execute the migration: write frontmatter-enhanced articles to ARTICLES_DIR,
+ * remove migrated root files, and write content/migration-map.json.
+ */
