@@ -193,3 +193,67 @@ function writeJsonAtomic(filePath, data) {
  * Execute the migration: write frontmatter-enhanced articles to ARTICLES_DIR,
  * remove migrated root files, and write content/migration-map.json.
  */
+export function migrateArticles(rootDir = ROOT, options = {}) {
+  const baseline = options.baseline === undefined ? readBaseline(rootDir) : options.baseline;
+  const { entries, errors } = buildMigrationPlan(rootDir, { ...options, baseline });
+  if (errors.length > 0) {
+    return { ok: false, errors, entries, migrationMap: null };
+  }
+  if (entries.length === 0) {
+    return { ok: false, errors: ['No legacy Markdown articles found to migrate'], entries, migrationMap: null };
+  }
+  const migrationMap = buildMigrationMap(entries, options.generatedAt ?? MIGRATED_AT, baseline);
+
+  // Pre-flight: refuse to clobber an existing destination with different content.
+  for (const entry of entries) {
+    const dest = path.join(rootDir, entry.newPath);
+    if (fs.existsSync(dest)) {
+      const existing = fs.readFileSync(dest, 'utf8');
+      if (sha256(existing) !== entry.contentSha256) {
+        return {
+          ok: false,
+          errors: [`Destination conflict (different content): ${entry.newPath}`],
+          entries,
+          migrationMap: null,
+        };
+      }
+    }
+  }
+  if (options.dryRun) {
+    return { ok: true, errors: [], entries, migrationMap, dryRun: true };
+  }
+
+  const written = [];
+  try {
+    for (const entry of entries) {
+      const source = path.join(rootDir, entry.oldPath);
+      const dest = path.join(rootDir, entry.newPath);
+      const body = fs.readFileSync(source, 'utf8').replace(/\r\n/gu, '\n').replace(/^\uFEFF/u, '');
+      const content = renderFrontmatter(entry.frontmatter, body);
+      if (sha256(content) !== entry.contentSha256) {
+        throw new Error(`Content hash mismatch before write: ${entry.newPath}`);
+      }
+      fs.mkdirSync(path.dirname(dest), { recursive: true });
+      const existed = fs.existsSync(dest);
+      fs.writeFileSync(dest, content, 'utf8');
+      written.push({ oldPath: entry.oldPath, newPath: entry.newPath, existed });
+    }
+    for (const entry of entries) {
+      const source = path.join(rootDir, entry.oldPath);
+      if (fs.existsSync(source)) fs.unlinkSync(source);
+    }
+    writeJsonAtomic(path.join(rootDir, 'content', 'migration-map.json'), migrationMap);
+  } catch (error) {
+    // Roll back destinations that did not exist before this run so a failed
+    // migration never leaves split state.
+    for (const item of written) {
+      if (item.existed) continue;
+      const dest = path.join(rootDir, item.newPath);
+      if (fs.existsSync(dest)) fs.unlinkSync(dest);
+    }
+    return { ok: false, errors: [`Migration aborted: ${error.message}`], entries, migrationMap: null };
+  }
+  return { ok: true, errors: [], entries, migrationMap };
+}
+
+/** Verify that every mapping entry points to a valid migrated article. */
