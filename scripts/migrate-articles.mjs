@@ -257,3 +257,106 @@ export function migrateArticles(rootDir = ROOT, options = {}) {
 }
 
 /** Verify that every mapping entry points to a valid migrated article. */
+export function verifyMigration(rootDir = ROOT, migrationMap = null) {
+  const map = migrationMap ?? (fs.existsSync(MIGRATION_MAP_PATH)
+    ? JSON.parse(fs.readFileSync(MIGRATION_MAP_PATH, 'utf8'))
+    : null);
+  const errors = [];
+  if (!map || map.schemaVersion !== MIGRATION_SCHEMA_VERSION) {
+    return { ok: false, errors: ['Missing or unsupported content/migration-map.json'], checked: 0 };
+  }
+  if (!Array.isArray(map.entries) || map.entries.length !== map.articleCount) {
+    errors.push('Migration map articleCount does not match entries length');
+  }
+  const expectedDir = normalizePath(map.destinationRoot);
+  for (const entry of map.entries ?? []) {
+    const dest = path.join(rootDir, entry.newPath);
+    if (normalizePath(entry.newPath).startsWith(`${expectedDir}/`) === false) {
+      errors.push(`Unexpected destination directory: ${entry.newPath}`);
+    }
+    if (fs.existsSync(path.join(rootDir, entry.oldPath))) {
+      errors.push(`Legacy file still present: ${entry.oldPath}`);
+    }
+    if (!fs.existsSync(dest)) {
+      errors.push(`Migrated file missing: ${entry.newPath}`);
+      continue;
+    }
+    const content = fs.readFileSync(dest, 'utf8');
+    let parsed;
+    try {
+      parsed = parseFrontmatter(content);
+    } catch (error) {
+      errors.push(`${entry.newPath}: ${error.message}`);
+      continue;
+    }
+    if (!parsed.frontmatter) {
+      errors.push(`Missing frontmatter: ${entry.newPath}`);
+      continue;
+    }
+    if (parsed.frontmatter.title !== entry.title) {
+      errors.push(`Frontmatter title mismatch: ${entry.newPath}`);
+    }
+    if (parsed.frontmatter.slug !== entry.slug) {
+      errors.push(`Frontmatter slug mismatch: ${entry.newPath}`);
+    }
+    if (parsed.frontmatter.source_path !== entry.oldPath) {
+      errors.push(`Frontmatter source_path mismatch: ${entry.newPath}`);
+    }
+    if (sha256(parsed.body) !== entry.bodySha256) {
+      errors.push(`Body checksum drift: ${entry.newPath}`);
+    }
+    if (sha256(content) !== entry.contentSha256) {
+      errors.push(`Content checksum drift: ${entry.newPath}`);
+    }
+    if (map.byOldPath?.[entry.oldPath] !== entry.newPath) {
+      errors.push(`byOldPath lookup broken for: ${entry.oldPath}`);
+    }
+    if (map.byId?.[entry.id] !== entry.newPath) {
+      errors.push(`byId lookup broken for: ${entry.id}`);
+    }
+  }
+  const rootMarkdown = fs.readdirSync(rootDir).filter((name) => name.endsWith('.md'));
+  if (rootMarkdown.length > 0) {
+    errors.push(`Unmigrated Markdown files in root: ${rootMarkdown.join(', ')}`);
+  }
+  return { ok: errors.length === 0, errors, checked: map.entries?.length ?? 0 };
+}
+
+function main() {
+  const [command = 'migrate', ...args] = process.argv.slice(2);
+  const dryRun = args.includes('--dry-run');
+  if (!['migrate', 'verify'].includes(command)) {
+    console.error(`Unknown command: ${command}. Use "migrate" or "verify".`);
+    process.exitCode = 2;
+    return;
+  }
+  if (command === 'verify') {
+    const result = verifyMigration(ROOT);
+    if (!result.ok) {
+      console.error('Migration verification failed:');
+      for (const error of result.errors) console.error(`  - ${error}`);
+      process.exitCode = 1;
+      return;
+    }
+    console.log(`Migration verified: ${result.checked} articles`);
+    return;
+  }
+  const result = migrateArticles(ROOT, { dryRun });
+  if (!result.ok) {
+    console.error('Migration failed:');
+    for (const error of result.errors) console.error(`  - ${error}`);
+    process.exitCode = 1;
+    return;
+  }
+  if (dryRun) {
+    console.log(`Dry run: ${result.entries.length} articles planned`);
+    for (const entry of result.entries) console.log(`  ${entry.oldPath} -> ${entry.newPath}`);
+    return;
+  }
+  console.log(`Migrated ${result.entries.length} articles into ${ARTICLES_DIR}`);
+  console.log(`Wrote migration map: ${posix(path.relative(ROOT, MIGRATION_MAP_PATH))}`);
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main();
+}
