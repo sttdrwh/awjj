@@ -3,7 +3,7 @@
   "version": "0.2.0",
   "private": true,
   "type": "module",
-  "description": "Content baseline, metadata conventions and auditing tools for the 10 legacy Markdown column documents.",
+  "description": "Content baseline, metadata conventions and reusable content pipeline for the 10 legacy Markdown column documents.",
   "engines": {
     "node": ">=22.0.0"
   },
