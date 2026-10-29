@@ -1,0 +1,17 @@
+[build-system]
+requires = []
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "manbo-column-content-baseline"
+version = "0.2.0"
+description = "Content baseline, metadata conventions and reusable content pipeline for the 10 legacy Markdown column documents."
+requires-python = ">=3.10"
+dependencies = []
+
+[tool.setuptools]
+py-modules = []
+
+[tool.pytest.ini_options]
+testpaths = ["test"]
+python_files = ["test_*.py"]
