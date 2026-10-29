@@ -16,3 +16,23 @@ export const EXIT_CODES = Object.freeze({
 });
 
 /** Base class for all expected content pipeline failures. */
+export class ContentError extends Error {
+  constructor(message, { code = 'CONTENT_ERROR', exitCode = EXIT_CODES.VALIDATION, path = null, cause = undefined } = {}) {
+    super(message, cause === undefined ? undefined : { cause });
+    this.name = new.target.name;
+    this.code = code;
+    this.exitCode = exitCode;
+    this.path = path;
+  }
+
+  /** Compact structured representation suitable for JSON output. */
+  toJSON() {
+    return {
+      name: this.name,
+      code: this.code,
+      message: this.message,
+      exitCode: this.exitCode,
+      ...(this.path ? { path: this.path } : {}),
+    };
+  }
+}
