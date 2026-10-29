@@ -36,3 +36,24 @@ export class ContentError extends Error {
     };
   }
 }
+
+/** Raised when a file cannot be read, is missing, or is not valid UTF-8. */
+export class FileReadError extends ContentError {
+  constructor(message, { path = null, cause = undefined } = {}) {
+    super(message, { code: 'FILE_READ_ERROR', exitCode: EXIT_CODES.FILE_READ, path, cause });
+  }
+}
+
+/** Raised when YAML frontmatter is malformed or lacks required fields. */
+export class FrontmatterParseError extends ContentError {
+  constructor(message, { path = null, cause = undefined } = {}) {
+    super(message, { code: 'FRONTMATTER_PARSE_ERROR', exitCode: EXIT_CODES.FRONTMATTER, path, cause });
+  }
+}
+
+/** Raised when a path escapes the content root or is otherwise unsafe. */
+export class InvalidPathError extends ContentError {
+  constructor(message, { path = null, cause = undefined } = {}) {
+    super(message, { code: 'INVALID_PATH_ERROR', exitCode: EXIT_CODES.INVALID_PATH, path, cause });
+  }
+}
