@@ -8,9 +8,15 @@
     "node": ">=22.0.0"
   },
   "scripts": {
-    "inventory": "node scripts/content-audit.mjs inventory",
-    "inventory:refresh": "node scripts/content-audit.mjs inventory --refresh",
-    "validate": "node scripts/content-audit.mjs validate",
+    "cli": "node scripts/cli.mjs",
+    "inventory": "node scripts/cli.mjs inventory",
+    "inventory:refresh": "node scripts/cli.mjs inventory --refresh",
+    "validate": "node scripts/cli.mjs validate",
+    "migrate": "node scripts/cli.mjs migrate",
+    "migrate:dry-run": "node scripts/cli.mjs migrate --dry-run",
+    "verify": "node scripts/cli.mjs verify",
+    "index": "node scripts/cli.mjs index",
+    "index:check": "node scripts/cli.mjs index --check",
     "test": "node --test test/*.test.mjs"
   }
 }
