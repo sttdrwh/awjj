@@ -132,3 +132,18 @@ export function serializeIndex(index) {
     throw new IndexSerializationError('Unable to serialize index to JSON', { cause });
   }
 }
+
+/** Write an index atomically to a root-relative path. */
+export function writeIndex(rootDir, relativePath, index) {
+  const json = serializeIndex(index);
+  const target = safeJoin(rootDir, relativePath);
+  try {
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    const temp = `${target}.tmp`;
+    fs.writeFileSync(temp, json, 'utf8');
+    fs.renameSync(temp, target);
+  } catch (cause) {
+    throw new IndexSerializationError(`Unable to write index: ${relativePath}`, { path: relativePath, cause });
+  }
+  return { path: normalizePath(relativePath), bytes: Buffer.byteLength(json, 'utf8') };
+}
