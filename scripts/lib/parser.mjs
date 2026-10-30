@@ -79,3 +79,46 @@ export function sha256(value) {
  * Parse a Markdown document into frontmatter, body, and derived metrics.
  * Frontmatter errors include the source path when provided.
  */
+export function parseMarkdownDocument(text, { path = null, required = [], strict = {} } = {}) {
+  const normalized = normalizeMarkdown(text);
+  let parsed;
+  try {
+    parsed = Object.keys(strict).length > 0
+      ? parseFrontmatterStrict(normalized, strict, { path })
+      : parseFrontmatter(normalized, { path, required });
+  } catch (error) {
+    if (error instanceof FrontmatterParseError) throw error;
+    throw new FrontmatterParseError(error.message, { path, cause: error });
+  }
+  const { frontmatter, body } = parsed;
+  const lines = body.split('\n');
+  const digest = parseDigest(body);
+  const imageUrls = [...new Set([...body.matchAll(IMAGE_RE)].map((match) => match[2]))];
+  const urls = [...new Set(body.match(LINK_RE) ?? [])].map(classifyLink);
+  const linkCounts = { image: 0, reference: 0, promotional: 0, invalid: 0 };
+  for (const link of urls) linkCounts[link.kind] += 1;
+  const digestIndex = lines.findIndex((line) => line.includes(DIGEST_MARKER));
+  return {
+    path,
+    frontmatter,
+    body,
+    title: frontmatter?.title ?? extractTitle(body),
+    lineEndings: detectLineEndings(text),
+    lineCount: lines.length - (body.endsWith('\n') ? 1 : 0),
+    sha256: sha256(text),
+    bodySha256: sha256(body),
+    imageUrls,
+    linkCounts,
+    linkHosts: [...new Set(urls.map((link) => link.host))].sort(),
+    digest: {
+      present: digest.present,
+      itemCount: digest.itemCount,
+      categories: digest.categories,
+      repeatedHeadlines: digest.repeatedHeadlines,
+      sources: digest.sources,
+    },
+    digestStartLine: digestIndex + 1,
+  };
+}
+
+/** Parse the "AI Builders Digest" headline/source pairs from a Markdown body. */
