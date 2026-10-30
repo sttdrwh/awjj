@@ -36,3 +36,24 @@ export function buildIndexEntry(doc, relativePath) {
     categories: doc.digest.categories,
   };
 }
+
+/** Recursively collect POSIX relative paths of .md files beneath a directory. */
+export function listMarkdownFiles(rootDir, relativeDir = '.') {
+  const base = relativeDir === '.' ? path.resolve(rootDir) : safeJoin(rootDir, relativeDir);
+  if (!fs.existsSync(base)) {
+    return [];
+  }
+  const out = [];
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        walk(full);
+      } else if (entry.isFile() && entry.name.endsWith('.md')) {
+        out.push(normalizePath(path.relative(path.resolve(rootDir), full)));
+      }
+    }
+  };
+  walk(base);
+  return out.sort((a, b) => a.localeCompare(b));
+}
