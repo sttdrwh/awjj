@@ -73,3 +73,23 @@ export class IndexSerializationError extends ContentError {
 }
 
 /** Raised for invalid CLI arguments or unknown commands. */
+export class UsageError extends ContentError {
+  constructor(message, { path = null, cause = undefined } = {}) {
+    super(message, { code: 'USAGE_ERROR', exitCode: EXIT_CODES.USAGE, path, cause });
+  }
+}
+
+/** Resolve the exit code for any thrown value. */
+export function exitCodeFor(error) {
+  if (error instanceof ContentError) return error.exitCode;
+  return EXIT_CODES.VALIDATION;
+}
+
+/** Format an error for stderr, including structured details for typed failures. */
+export function formatError(error) {
+  if (error instanceof ContentError) {
+    const location = error.path ? ` (${error.path})` : '';
+    return `${error.code}${location}: ${error.message}`;
+  }
+  return error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+}
