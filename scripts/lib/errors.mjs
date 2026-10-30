@@ -57,3 +57,19 @@ export class InvalidPathError extends ContentError {
     super(message, { code: 'INVALID_PATH_ERROR', exitCode: EXIT_CODES.INVALID_PATH, path, cause });
   }
 }
+
+/** Raised when a stable ASCII slug cannot be derived from metadata. */
+export class SlugGenerationError extends ContentError {
+  constructor(message, { path = null, cause = undefined } = {}) {
+    super(message, { code: 'SLUG_GENERATION_ERROR', exitCode: EXIT_CODES.SLUG, path, cause });
+  }
+}
+
+/** Raised when an index cannot be serialized or written. */
+export class IndexSerializationError extends ContentError {
+  constructor(message, { path = null, cause = undefined } = {}) {
+    super(message, { code: 'INDEX_SERIALIZATION_ERROR', exitCode: EXIT_CODES.INDEX, path, cause });
+  }
+}
+
+/** Raised for invalid CLI arguments or unknown commands. */
