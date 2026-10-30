@@ -61,3 +61,21 @@ export function detectLineEndings(text) {
   if (crlf > 0) return 'CRLF';
   return 'LF';
 }
+
+/** Normalize line endings to LF and strip a leading BOM. */
+export function normalizeMarkdown(text) {
+  if (typeof text !== 'string') {
+    throw new TypeError('normalizeMarkdown expects a string');
+  }
+  return text.replace(/^\uFEFF/u, '').replace(/\r\n/gu, '\n');
+}
+
+/** Compute the lowercase hex SHA-256 digest of a UTF-8 payload. */
+export function sha256(value) {
+  return crypto.createHash('sha256').update(value, 'utf8').digest('hex');
+}
+
+/**
+ * Parse a Markdown document into frontmatter, body, and derived metrics.
+ * Frontmatter errors include the source path when provided.
+ */
