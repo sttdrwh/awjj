@@ -120,3 +120,15 @@ export function buildIndex(rootDir, { relativeDir = 'docs/articles', generatedAt
   };
   return { index, errors };
 }
+
+/** Serialize an index to deterministic, newline-terminated JSON. */
+export function serializeIndex(index) {
+  if (!index || typeof index !== 'object' || !Array.isArray(index.entries)) {
+    throw new IndexSerializationError('serializeIndex expects an index object with an entries array');
+  }
+  try {
+    return `${JSON.stringify(index, null, 2)}\n`;
+  } catch (cause) {
+    throw new IndexSerializationError('Unable to serialize index to JSON', { cause });
+  }
+}
