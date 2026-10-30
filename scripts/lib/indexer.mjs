@@ -57,3 +57,66 @@ export function listMarkdownFiles(rootDir, relativeDir = '.') {
   walk(base);
   return out.sort((a, b) => a.localeCompare(b));
 }
+
+/**
+ * Build the article index from a directory of frontmatter-bearing Markdown files.
+ * Returns { index, errors } without throwing on per-document failures.
+ */
+export function buildIndex(rootDir, { relativeDir = 'docs/articles', generatedAt = '2026-11-04' } = {}) {
+  const files = listMarkdownFiles(rootDir, relativeDir);
+  const entries = [];
+  const errors = [];
+  const seenSlugs = new Set();
+  for (const relativePath of files) {
+    const fullPath = safeJoin(rootDir, relativePath);
+    let file;
+    try {
+      file = readMarkdownFile(fullPath);
+    } catch (error) {
+      errors.push(error.message);
+      continue;
+    }
+    let doc;
+    try {
+      doc = parseMarkdownDocument(file.text, {
+        path: relativePath,
+        required: ['title', 'slug'],
+      });
+    } catch (error) {
+      errors.push(error.message);
+      continue;
+    }
+    const entry = buildIndexEntry(doc, relativePath);
+    if (seenSlugs.has(entry.slug)) {
+      errors.push(`Duplicate slug in index: ${entry.slug} (${relativePath})`);
+      continue;
+    }
+    seenSlugs.add(entry.slug);
+    entries.push(entry);
+  }
+  entries.sort((a, b) => String(a.slug).localeCompare(String(b.slug)));
+  const categoryCounts = normalizeCategories(
+    entries.reduce((acc, entry) => {
+      acc[entry.category] = (acc[entry.category] ?? 0) + 1;
+      return acc;
+    }, {}),
+  );
+  const digestCategories = normalizeCategories(
+    entries.reduce((acc, entry) => {
+      for (const [key, count] of Object.entries(entry.categories ?? {})) {
+        acc[key] = (acc[key] ?? 0) + count;
+      }
+      return acc;
+    }, {}),
+  );
+  const index = {
+    schemaVersion: INDEX_SCHEMA_VERSION,
+    generatedAt,
+    articleCount: entries.length,
+    categories: categoryCounts,
+    digestCategories,
+    bySlug: Object.fromEntries(entries.map((entry) => [entry.slug, entry.path])),
+    entries,
+  };
+  return { index, errors };
+}
