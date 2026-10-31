@@ -122,3 +122,35 @@ export function parseMarkdownDocument(text, { path = null, required = [], strict
 }
 
 /** Parse the "AI Builders Digest" headline/source pairs from a Markdown body. */
+export function parseDigest(text) {
+  if (typeof text !== 'string') {
+    throw new TypeError('parseDigest expects a string');
+  }
+  const lines = normalizeMarkdown(text).split('\n');
+  const start = lines.findIndex((line) => line.includes(DIGEST_MARKER));
+  const categories = {};
+  const headlines = [];
+  const sources = [];
+  if (start === -1) {
+    return { present: false, itemCount: 0, categories, repeatedHeadlines: 0, sources };
+  }
+  for (let i = start + 1; i < lines.length; i += 1) {
+    const head = DIGEST_HEADLINE_RE.exec(lines[i].trim());
+    if (!head) continue;
+    const category = head[1].trim();
+    headlines.push(head[2].trim());
+    categories[category] = (categories[category] ?? 0) + 1;
+    const next = (lines[i + 1] ?? '').trim();
+    const source = DIGEST_SOURCE_RE.exec(next);
+    sources.push(source ? source[1] : null);
+  }
+  return {
+    present: true,
+    itemCount: headlines.length,
+    categories,
+    repeatedHeadlines: headlines.length - new Set(headlines).size,
+    sources,
+  };
+}
+
+export { WRAPPER_RE };
