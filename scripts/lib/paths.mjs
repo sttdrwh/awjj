@@ -59,3 +59,12 @@ export function safeJoin(rootDir, ...segments) {
   }
   return target;
 }
+
+/** Verify that a relative path stays inside root and return its POSIX form. */
+export function assertRelativePath(rootDir, relativePath, { allowMissing = false } = {}) {
+  const target = safeJoin(rootDir, relativePath);
+  if (!allowMissing && !fs.existsSync(target)) {
+    throw new InvalidPathError(`Path does not exist: ${relativePath}`, { path: relativePath });
+  }
+  return normalizePath(relativePath);
+}
