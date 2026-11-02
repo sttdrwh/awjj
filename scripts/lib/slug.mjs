@@ -56,7 +56,8 @@ export function buildArticleSlug(meta) {
   }
   const parts = [toAsciiSlug(meta.year), toAsciiSlug(meta.tag), toAsciiSlug(meta.slug)];
   if (parts.some((part) => part === '')) {
-    throw new Error(`Unable to derive stable slug for: ${meta.filename ?? meta.id}`);
+    const source = meta.filename ?? meta.id ?? '(unknown)';
+    throw new SlugGenerationError(`Unable to derive stable slug for: ${source}`, { path: source });
   }
   return parts.join('-');
 }
