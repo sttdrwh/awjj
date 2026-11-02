@@ -52,7 +52,7 @@ export function toAsciiSlug(text) {
 /** Build the stable migration slug for a parsed legacy filename record. */
 export function buildArticleSlug(meta) {
   if (!meta || typeof meta.year !== 'string' || typeof meta.tag !== 'string' || typeof meta.slug !== 'string') {
-    throw new TypeError('buildArticleSlug expects parsed filename metadata');
+    throw new SlugGenerationError('buildArticleSlug expects parsed filename metadata');
   }
   const parts = [toAsciiSlug(meta.year), toAsciiSlug(meta.tag), toAsciiSlug(meta.slug)];
   if (parts.some((part) => part === '')) {
