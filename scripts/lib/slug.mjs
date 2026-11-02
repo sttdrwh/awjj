@@ -6,6 +6,8 @@
  * Unknown characters are transliterated via a pinned Unicode code-point map
  * rather than being dropped, keeping every slug unique and stable.
  */
+import { FrontmatterParseError, SlugGenerationError } from './errors.mjs';
+
 
 /** Pinned CJK -> pinyin mapping for characters appearing in the 2026 corpus. */
 export const PINYIN_MAP = Object.freeze({
