@@ -62,6 +62,43 @@ export function buildArticleSlug(meta) {
   return parts.join('-');
 }
 
+/** Normalize a category label into a canonical, non-empty bucket name. */
+export const CATEGORY_ALIASES = Object.freeze({
+  '科技ai': '科技 AI',
+  '科技 ai': '科技 AI',
+  ai: 'AI',
+  人工智能: '人工智能',
+  房产理财: '房产理财',
+  金融: '金融',
+  汽车: '汽车',
+  石油: '石油',
+});
+
+export function normalizeCategory(raw) {
+  if (typeof raw !== 'string') {
+    throw new TypeError('normalizeCategory expects a string');
+  }
+  const trimmed = raw.trim().replace(/\s+/gu, ' ');
+  if (trimmed === '') return '未分类';
+  return CATEGORY_ALIASES[trimmed.toLowerCase()] ?? trimmed;
+}
+
+/** Tally normalized digest categories from parsed digest data. */
+export function normalizeCategories(categories) {
+  if (!categories || typeof categories !== 'object' || Array.isArray(categories)) {
+    throw new TypeError('normalizeCategories expects a category count object');
+  }
+  const normalized = {};
+  for (const [key, count] of Object.entries(categories)) {
+    if (!Number.isInteger(count) || count < 0) {
+      throw new TypeError(`Invalid category count for: ${key}`);
+    }
+    const bucket = normalizeCategory(key);
+    normalized[bucket] = (normalized[bucket] ?? 0) + count;
+  }
+  return Object.fromEntries(Object.keys(normalized).sort().map((key) => [key, normalized[key]]));
+}
+
 /** Escape a string for safe embedding in YAML double-quoted scalars. */
 export function yamlQuote(value) {
   if (typeof value !== 'string') {
