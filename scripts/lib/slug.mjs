@@ -112,7 +112,7 @@ export function parseFrontmatter(text, { path = null, required = [] } = {}) {
   if (typeof text !== 'string') {
     throw new FrontmatterParseError('parseFrontmatter expects a string', { path });
   }
-  const normalized = text.replace(/\r\n/gu, '\n');
+  const normalized = text.replace(/^\uFEFF/u, '').replace(/\r\n/gu, '\n');
   if (!normalized.startsWith('---\n')) {
     return { frontmatter: null, body: normalized };
   }
