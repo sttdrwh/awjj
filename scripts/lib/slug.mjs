@@ -121,7 +121,7 @@ export function parseFrontmatter(text, { path = null, required = [] } = {}) {
   }
   const end = normalized.indexOf('\n---', 4);
   if (end === -1) {
-    throw new Error('Unterminated YAML frontmatter block');
+    throw new FrontmatterParseError('Unterminated YAML frontmatter block', { path });
   }
   const block = normalized.slice(4, end);
   const frontmatter = {};
