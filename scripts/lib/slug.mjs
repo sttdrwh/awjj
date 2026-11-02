@@ -110,7 +110,7 @@ export function yamlQuote(value) {
 /** Parse a minimal YAML frontmatter block (string scalars + inline arrays). */
 export function parseFrontmatter(text, { path = null, required = [] } = {}) {
   if (typeof text !== 'string') {
-    throw new TypeError('parseFrontmatter expects a string');
+    throw new FrontmatterParseError('parseFrontmatter expects a string', { path });
   }
   const normalized = text.replace(/\r\n/gu, '\n');
   if (!normalized.startsWith('---\n')) {
