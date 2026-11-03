@@ -149,6 +149,11 @@ export function parseFrontmatter(text, { path = null, required = [] } = {}) {
   }
   let body = normalized.slice(end + 4);
   if (body.startsWith('\n')) body = body.slice(1);
+  for (const key of required) {
+    if (frontmatter[key] === undefined || frontmatter[key] === null || frontmatter[key] === '') {
+      throw new FrontmatterParseError(`Missing required frontmatter key: ${key}`, { path });
+    }
+  }
   return { frontmatter, body };
 }
 
