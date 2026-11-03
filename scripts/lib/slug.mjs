@@ -129,7 +129,7 @@ export function parseFrontmatter(text, { path = null, required = [] } = {}) {
     if (line.trim() === '' || line.startsWith('#')) continue;
     const match = /^([A-Za-z0-9_-]+):\s*(.*)$/u.exec(line);
     if (!match) {
-      throw new Error(`Invalid frontmatter line: ${line}`);
+      throw new FrontmatterParseError(`Invalid frontmatter line: ${line}`, { path });
     }
     const [, key, raw] = match;
     const value = raw.trim();
