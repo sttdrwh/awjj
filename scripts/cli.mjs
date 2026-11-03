@@ -26,3 +26,46 @@ export const INDEX_PATH = path.join(ROOT, 'content', 'index.json');
 export const COMMANDS = Object.freeze(['inventory', 'validate', 'migrate', 'verify', 'index', 'audit']);
 
 /** Parse and validate CLI arguments. */
+export function parseArgs(argv) {
+  const args = Array.isArray(argv) ? argv : [];
+  const command = args[0] ?? 'validate';
+  const flags = args.slice(1).filter((arg) => arg.startsWith('-'));
+  const positional = args.slice(1).filter((arg) => !arg.startsWith('-'));
+  if (!COMMANDS.includes(command)) {
+    throw new UsageError(`Unknown command: ${command}. Use one of: ${COMMANDS.join(', ')}`);
+  }
+  const allowed = new Set(['--refresh', '--dry-run', '--check', '--help', '-h']);
+  for (const flag of flags) {
+    if (!allowed.has(flag)) {
+      throw new UsageError(`Unknown option: ${flag}`);
+    }
+  }
+  if (positional.length > 0) {
+    throw new UsageError(`Unexpected arguments: ${positional.join(', ')}`);
+  }
+  const isCommand = (name) => command === name || (command === 'audit' && name === 'validate');
+  return {
+    command: isCommand('inventory') ? 'inventory' : isCommand('validate') ? 'validate'
+      : isCommand('migrate') ? 'migrate' : isCommand('verify') ? 'verify' : 'index',
+    rawCommand: command,
+    refresh: flags.includes('--refresh'),
+    dryRun: flags.includes('--dry-run'),
+    check: flags.includes('--check'),
+    help: flags.includes('--help') || flags.includes('-h'),
+  };
+}
+
+/** Read a JSON file with a typed error on invalid JSON. */
+function readJson(filePath, { required = true } = {}) {
+  if (!fs.existsSync(filePath)) {
+    if (required) throw new UsageError(`Missing required file: ${path.relative(ROOT, filePath)}`, { path: filePath });
+    return null;
+  }
+  try {
+    return JSON.parse(fs.readFileSync(filePath, 'utf8'));
+  } catch (cause) {
+    throw new UsageError(`Invalid JSON in ${path.relative(ROOT, filePath)}`, { path: filePath, cause });
+  }
+}
+
+/** Run an imported command module with a shared error boundary. */
