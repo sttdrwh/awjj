@@ -173,3 +173,20 @@ async function runCommand(parsed) {
     return exitCodeFor(error);
   }
 }
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const parsed = (() => {
+    try {
+      return parseArgs(process.argv.slice(2));
+    } catch (error) {
+      console.error(formatError(error));
+      process.exitCode = exitCodeFor(error);
+      return null;
+    }
+  })();
+  if (parsed) {
+    runCommand(parsed).then((code) => {
+      process.exitCode = code;
+    });
+  }
+}
