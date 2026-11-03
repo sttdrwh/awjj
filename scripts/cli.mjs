@@ -69,3 +69,107 @@ function readJson(filePath, { required = true } = {}) {
 }
 
 /** Run an imported command module with a shared error boundary. */
+async function runCommand(parsed) {
+  if (parsed.help) {
+    console.log([
+      'Usage: node scripts/cli.mjs <command> [options]',
+      '',
+      'Commands:',
+      '  inventory [--refresh]   Build or verify content/inventory.json',
+      '  validate  [--refresh]   Validate legacy baseline conventions',
+      '  migrate   [--dry-run]   Plan or execute article migration',
+      '  verify                  Verify migrated articles and mapping',
+      '  index     [--check]     Build or verify content/index.json',
+      '  audit                   Alias of validate',
+    ].join('\n'));
+    return EXIT_CODES.OK;
+  }
+  try {
+    switch (parsed.command) {
+      case 'inventory':
+      case 'validate': {
+        const { validateDocuments } = await import('./content-audit.mjs');
+        const baseline = parsed.refresh ? null : readJson(safeJoin(ROOT, 'content', 'inventory.json'), { required: false });
+        const { current, errors } = validateDocuments(ROOT, baseline);
+        if (parsed.command === 'inventory') {
+          if (baseline && errors.length > 0) {
+            console.error('Baseline drift detected; use --refresh to regenerate:');
+            for (const error of errors) console.error(`  - ${error}`);
+            return EXIT_CODES.VALIDATION;
+          }
+          if (!baseline || parsed.refresh) {
+            fs.mkdirSync(path.dirname(safeJoin(ROOT, 'content', 'inventory.json')), { recursive: true });
+            fs.writeFileSync(safeJoin(ROOT, 'content', 'inventory.json'), `${JSON.stringify(current, null, 2)}\n`, 'utf8');
+            console.log(`Wrote baseline inventory: ${current.documents.length} documents`);
+          } else {
+            console.log(`Baseline inventory matches: ${current.documents.length} documents`);
+          }
+          return EXIT_CODES.OK;
+        }
+        if (errors.length > 0) {
+          console.error('Validation failed:');
+          for (const error of errors) console.error(`  - ${error}`);
+          return EXIT_CODES.VALIDATION;
+        }
+        console.log(`Validation passed: ${current.documents.length} documents, ${current.baseline.commonLineCount} shared lines`);
+        return EXIT_CODES.OK;
+      }
+      case 'migrate': {
+        const { migrateArticles } = await import('./migrate-articles.mjs');
+        const result = migrateArticles(ROOT, { dryRun: parsed.dryRun });
+        if (!result.ok) {
+          console.error('Migration failed:');
+          for (const error of result.errors) console.error(`  - ${error}`);
+          return EXIT_CODES.VALIDATION;
+        }
+        if (parsed.dryRun) {
+          console.log(`Dry run: ${result.entries.length} articles planned`);
+          for (const entry of result.entries) console.log(`  ${entry.oldPath} -> ${entry.newPath}`);
+        } else {
+          console.log(`Migrated ${result.entries.length} articles into docs/articles/2026`);
+        }
+        return EXIT_CODES.OK;
+      }
+      case 'verify': {
+        const { verifyMigration } = await import('./migrate-articles.mjs');
+        const result = verifyMigration(ROOT);
+        if (!result.ok) {
+          console.error('Migration verification failed:');
+          for (const error of result.errors) console.error(`  - ${error}`);
+          return EXIT_CODES.VALIDATION;
+        }
+        console.log(`Migration verified: ${result.checked} articles`);
+        return EXIT_CODES.OK;
+      }
+      case 'index': {
+        const { index, errors } = buildIndex(ROOT);
+        if (errors.length > 0) {
+          console.error('Index build failed:');
+          for (const error of errors) console.error(`  - ${error}`);
+          return EXIT_CODES.VALIDATION;
+        }
+        if (parsed.check) {
+          const existing = readJson(INDEX_PATH, { required: false });
+          if (!existing) {
+            console.error(`Index check failed: ${path.relative(ROOT, INDEX_PATH)} is missing`);
+            return EXIT_CODES.INDEX;
+          }
+          if (serializeIndex(existing) !== serializeIndex(index)) {
+            console.error('Index check failed: content/index.json is out of date; run "npm run index"');
+            return EXIT_CODES.INDEX;
+          }
+          console.log(`Index verified: ${index.articleCount} articles`);
+          return EXIT_CODES.OK;
+        }
+        const written = writeIndex(ROOT, 'content/index.json', index);
+        console.log(`Wrote ${written.path}: ${index.articleCount} articles (${written.bytes} bytes)`);
+        return EXIT_CODES.OK;
+      }
+      default:
+        throw new UsageError(`Unhandled command: ${parsed.command}`);
+    }
+  } catch (error) {
+    console.error(formatError(error));
+    return exitCodeFor(error);
+  }
+}
