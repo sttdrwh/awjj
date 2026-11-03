@@ -157,6 +157,26 @@ export function parseFrontmatter(text, { path = null, required = [] } = {}) {
   return { frontmatter, body };
 }
 
+/**
+ * Parse frontmatter and validate required keys using a key -> type map.
+ * Supported types: 'string', 'number', 'array'.
+ */
+export function parseFrontmatterStrict(text, schema = {}, { path = null } = {}) {
+  const parsed = parseFrontmatter(text, { path, required: Object.keys(schema) });
+  for (const [key, expected] of Object.entries(schema)) {
+    const value = parsed.frontmatter[key];
+    const valid = expected === 'array'
+      ? Array.isArray(value)
+      : expected === 'number'
+        ? typeof value === 'number' && Number.isFinite(value)
+        : typeof value === 'string';
+    if (!valid) {
+      throw new FrontmatterParseError(`Frontmatter key "${key}" must be ${expected}`, { path });
+    }
+  }
+  return parsed;
+}
+
 /** Render a frontmatter block followed by the original body. */
 export function renderFrontmatter(frontmatter, body) {
   const lines = ['---'];
