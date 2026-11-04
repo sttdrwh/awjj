@@ -46,7 +46,7 @@ export class FileReadError extends ContentError {
 
 /** Raised when YAML frontmatter is malformed or lacks required fields. */
 export class FrontmatterParseError extends ContentError {
-  constructor(message, { path = null, cause = undefined } = {}) {
+  constructor(message, { path = null, line = null, cause = undefined } = {}) {
     super(message, { code: 'FRONTMATTER_PARSE_ERROR', exitCode: EXIT_CODES.FRONTMATTER, path, cause });
   }
 }
