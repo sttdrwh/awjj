@@ -115,7 +115,8 @@ export function parseFrontmatter(text, { path = null, required = [] } = {}) {
   const normalized = text.replace(/^\uFEFF/u, '').replace(/\r\n/gu, '\n');
   if (!normalized.startsWith('---\n')) {
     if (required.length > 0) {
-      throw new FrontmatterParseError('Missing YAML frontmatter block', { path });
+      const hint = normalized.trim() === '' ? 'file is empty' : 'no leading "---" delimiter';
+      throw new FrontmatterParseError(`Missing YAML frontmatter block (${hint})`, { path });
     }
     return { frontmatter: null, body: normalized };
   }
