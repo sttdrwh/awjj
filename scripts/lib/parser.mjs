@@ -155,6 +155,7 @@ export function parseMarkdownDocument(text, { path = null, required = [], strict
   return {
     path,
     frontmatter,
+    fieldLines: fieldLines ?? {},
     body,
     title: frontmatter?.title ?? extractTitle(body),
     lineEndings: detectLineEndings(text),
