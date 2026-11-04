@@ -138,7 +138,7 @@ export function exitCodeFor(error) {
   return EXIT_CODES.VALIDATION;
 }
 
-/** Format an error for stderr, including structured details for typed failures. */
+/** Format an error for stderr, including structured location details for typed failures. */
 export function formatError(error) {
   if (error instanceof ContentError) {
     const location = error.path ? ` (${error.path})` : '';
