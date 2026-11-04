@@ -49,6 +49,58 @@ export function readMarkdownFile(filePath) {
   };
 }
 
+/** Locate the first invalid UTF-8 byte sequence and its 1-based line/column. */
+export function locateInvalidUtf8(buffer) {
+  let line = 1;
+  let column = 1;
+  for (let i = 0; i < buffer.length;) {
+    const byte = buffer[i];
+    if (byte < 0x80) {
+      if (byte === 0x0a) {
+        line += 1;
+        column = 1;
+      } else {
+        column += 1;
+      }
+      i += 1;
+      continue;
+    }
+    let width = 0;
+    let min = 0x80;
+    let max = 0xbf;
+    if (byte >= 0xc2 && byte <= 0xdf) {
+      width = 2;
+    } else if (byte >= 0xe0 && byte <= 0xef) {
+      width = 3;
+      if (byte === 0xe0) min = 0xa0;
+      if (byte === 0xed) max = 0x9f;
+    } else if (byte >= 0xf0 && byte <= 0xf4) {
+      width = 4;
+      if (byte === 0xf0) min = 0x90;
+      if (byte === 0xf4) max = 0x8f;
+    }
+    if (width === 0 || i + width > buffer.length) {
+      return { line, column, offset: i, byte };
+    }
+    let valid = true;
+    for (let j = 1; j < width; j += 1) {
+      const next = buffer[i + j];
+      const low = j === 1 ? min : 0x80;
+      const high = j === 1 ? max : 0xbf;
+      if (next < low || next > high) {
+        valid = false;
+        break;
+      }
+    }
+    if (!valid) {
+      return { line, column, offset: i, byte };
+    }
+    i += width;
+    column += 1;
+  }
+  return null;
+}
+
 /** Read a Markdown article relative to root via safe path joining. */
 export function readArticle(rootDir, relativePath) {
   const fullPath = safeJoin(rootDir, relativePath);
