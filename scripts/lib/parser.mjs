@@ -34,7 +34,9 @@ export function readMarkdownFile(filePath) {
   try {
     new TextDecoder('utf-8', { fatal: true }).decode(bom ? buffer.subarray(3) : buffer);
   } catch (cause) {
-    throw new FileReadError(`Invalid UTF-8 encoding: ${filePath}`, { path: filePath, cause });
+    const spot = locateInvalidUtf8(bom ? buffer.subarray(3) : buffer);
+    const at = spot ? `:${spot.line}:${spot.column}` : '';
+    throw new EncodingError(`Invalid UTF-8 encoding${at}: ${filePath}`, { path: filePath, line: spot?.line ?? null, cause });
   }
   const text = buffer.toString('utf8').replace(/^\uFEFF/u, '');
   return {
