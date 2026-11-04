@@ -144,7 +144,7 @@ export function parseMarkdownDocument(text, { path = null, required = [], strict
     if (error instanceof FrontmatterParseError) throw error;
     throw new FrontmatterParseError(error.message, { path, cause: error });
   }
-  const { frontmatter, body } = parsed;
+  const { frontmatter, body, fieldLines } = parsed;
   const lines = body.split('\n');
   const digest = parseDigest(body);
   const imageUrls = [...new Set([...body.matchAll(IMAGE_RE)].map((match) => match[2]))];
