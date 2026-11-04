@@ -148,3 +148,11 @@ export function formatError(error) {
   }
   return error instanceof Error ? `${error.name}: ${error.message}` : String(error);
 }
+
+/** Format a diagnostic with a stable, machine-readable error code and location. */
+export function formatDiagnostic(diagnostic) {
+  const location = diagnostic.path ? ` (${diagnostic.path}` : ' (';
+  const line = diagnostic.line ? `:${diagnostic.line}` : '';
+  const field = diagnostic.field ? ` [${diagnostic.field}]` : '';
+  return `${diagnostic.code}${location}${line})${field}: ${diagnostic.message}`;
+}
