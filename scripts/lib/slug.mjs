@@ -126,7 +126,10 @@ export function parseFrontmatter(text, { path = null, required = [] } = {}) {
   }
   const block = normalized.slice(4, end);
   const frontmatter = {};
-  for (const line of block.split('\n')) {
+  const blockLines = block.split('\n');
+  for (let index = 0; index < blockLines.length; index += 1) {
+    const line = blockLines[index];
+    const lineNumber = index + 2;
     if (line.trim() === '' || line.startsWith('#')) continue;
     const match = /^([A-Za-z0-9_-]+):\s*(.*)$/u.exec(line);
     if (!match) {
