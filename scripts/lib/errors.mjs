@@ -142,7 +142,9 @@ export function exitCodeFor(error) {
 export function formatError(error) {
   if (error instanceof ContentError) {
     const location = error.path ? ` (${error.path})` : '';
-    return `${error.code}${location}: ${error.message}`;
+    const line = error.line !== undefined && error.line !== null ? `:${error.line}` : '';
+    const field = error.field ? ` [${error.field}]` : '';
+    return `${error.code}${location}${line}${field}: ${error.message}`;
   }
   return error instanceof Error ? `${error.name}: ${error.message}` : String(error);
 }
