@@ -80,6 +80,51 @@ export class IndexSerializationError extends ContentError {
   }
 }
 
+/** Raised when a document violates a declared content boundary rule. */
+export class ValidationError extends ContentError {
+  constructor(message, { code = 'VALIDATION_ERROR', path = null, line = null, field = null, cause = undefined } = {}) {
+    super(message, { code, exitCode: EXIT_CODES.VALIDATION, path, cause });
+    this.line = line;
+    this.field = field;
+  }
+
+  toJSON() {
+    return {
+      ...super.toJSON(),
+      ...(this.line === null ? {} : { line: this.line }),
+      ...(this.field === null ? {} : { field: this.field }),
+    };
+  }
+}
+
+/** Raised when a file is empty, has BOM, CRLF, or invalid UTF-8 bytes. */
+export class EncodingError extends ValidationError {
+  constructor(message, { code = 'ENCODING_ERROR', path = null, line = null, cause = undefined } = {}) {
+    super(message, { code, path, line, cause });
+    this.exitCode = EXIT_CODES.FILE_READ;
+  }
+}
+
+/** Raised for invalid or missing relative links. */
+export class LinkValidationError extends ValidationError {
+  constructor(message, { path = null, line = null, url = null, cause = undefined } = {}) {
+    super(message, { code: 'LINK_VALIDATION_ERROR', path, line, field: 'links', cause });
+    this.url = url;
+  }
+
+  toJSON() {
+    return { ...super.toJSON(), ...(this.url === null ? {} : { url: this.url }) };
+  }
+}
+
+/** Raised for invalid or duplicate slugs. */
+export class SlugValidationError extends ValidationError {
+  constructor(message, { path = null, line = null, slug = null, cause = undefined } = {}) {
+    super(message, { code: 'SLUG_VALIDATION_ERROR', path, line, field: 'slug', cause });
+    this.slug = slug;
+  }
+}
+
 /** Raised for invalid CLI arguments or unknown commands. */
 export class UsageError extends ContentError {
   constructor(message, { path = null, cause = undefined } = {}) {
