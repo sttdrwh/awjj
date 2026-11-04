@@ -6,7 +6,7 @@
  */
 import fs from 'node:fs';
 import crypto from 'node:crypto';
-import { FileReadError, FrontmatterParseError } from './errors.mjs';
+import { EncodingError, FileReadError, FrontmatterParseError } from './errors.mjs';
 import { parseFrontmatter, parseFrontmatterStrict } from './slug.mjs';
 import { safeJoin } from './paths.mjs';
 import {
