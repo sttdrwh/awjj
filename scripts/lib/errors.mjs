@@ -48,6 +48,14 @@ export class FileReadError extends ContentError {
 export class FrontmatterParseError extends ContentError {
   constructor(message, { path = null, line = null, cause = undefined } = {}) {
     super(message, { code: 'FRONTMATTER_PARSE_ERROR', exitCode: EXIT_CODES.FRONTMATTER, path, cause });
+    this.line = line;
+  }
+
+  toJSON() {
+    return {
+      ...super.toJSON(),
+      ...(this.line === null ? {} : { line: this.line }),
+    };
   }
 }
 
