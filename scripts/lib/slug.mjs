@@ -158,7 +158,7 @@ export function parseFrontmatter(text, { path = null, required = [] } = {}) {
   if (body.startsWith('\n')) body = body.slice(1);
   for (const key of required) {
     if (frontmatter[key] === undefined || frontmatter[key] === null || frontmatter[key] === '') {
-      throw new FrontmatterParseError(`Missing required frontmatter key: ${key}`, { path });
+      throw new FrontmatterParseError(`Missing required frontmatter key: ${key}`, { path, line: 1 });
     }
   }
   return { frontmatter, body };
