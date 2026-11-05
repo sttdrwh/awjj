@@ -141,7 +141,7 @@ export function parseFrontmatter(text, { path = null, required = [] } = {}) {
       try {
         frontmatter[key] = JSON.parse(value);
       } catch (cause) {
-        throw new FrontmatterParseError(`Invalid quoted frontmatter value for "${key}"`, { path, cause });
+        throw new FrontmatterParseError(`Invalid quoted frontmatter value for "${key}"`, { path, line: lineNumber, cause });
       }
     } else if (value.startsWith('[') && value.endsWith(']')) {
       frontmatter[key] = value.slice(1, -1).split(',').map((item) => item.trim().replace(/^"|"$/gu, '')).filter(Boolean);
