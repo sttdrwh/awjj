@@ -144,7 +144,10 @@ export function parseFrontmatter(text, { path = null, required = [] } = {}) {
         throw new FrontmatterParseError(`Invalid quoted frontmatter value for "${key}"`, { path, line: lineNumber, cause });
       }
     } else if (value.startsWith('[') && value.endsWith(']')) {
-      frontmatter[key] = value.slice(1, -1).split(',').map((item) => item.trim().replace(/^"|"$/gu, '')).filter(Boolean);
+      const inner = value.slice(1, -1).trim();
+      frontmatter[key] = inner === ''
+        ? []
+        : inner.split(',').map((item) => item.trim().replace(/^"|"$/gu, '')).filter(Boolean);
     } else if (value !== '') {
       frontmatter[key] = value;
     } else {
