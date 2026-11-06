@@ -161,7 +161,17 @@ export function parseFrontmatter(text, { path = null, required = [] } = {}) {
       throw new FrontmatterParseError(`Missing required frontmatter key: ${key}`, { path, line: 1 });
     }
   }
-  return { frontmatter, body };
+  return { frontmatter, body, fieldLines: lineMap(blockLines) };
+}
+
+/** Map each frontmatter key to its 1-based line in the source document. */
+export function lineMap(blockLines) {
+  const map = {};
+  for (let index = 0; index < blockLines.length; index += 1) {
+    const match = /^([A-Za-z0-9_-]+):/u.exec(blockLines[index]);
+    if (match) map[match[1]] = index + 2;
+  }
+  return map;
 }
 
 /**
