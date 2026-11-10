@@ -1,0 +1,57 @@
+{
+  "schemaVersion": "1.0.0",
+  "frontmatterSchema": "config/content_schema.json",
+  "title": {
+    "minLength": 1,
+    "maxLength": 120,
+    "forbidControlChars": true
+  },
+  "date": {
+    "format": "YYYY-MM-DD",
+    "minYear": 1990,
+    "maxYear": 2100,
+    "isoField": "date"
+  },
+  "slug": {
+    "minLength": 3,
+    "maxLength": 160,
+    "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+    "checkUnique": true
+  },
+  "category": {
+    "allowed": ["科技 AI", "AI", "人工智能", "房产理财", "金融", "汽车", "石油", "未分类", "曼波专栏"]
+  },
+  "tags": {
+    "minCount": 1,
+    "maxCount": 20,
+    "maxLength": 40,
+    "allowDuplicates": false
+  },
+  "body": {
+    "minChars": 1,
+    "maxChars": 200000,
+    "maxBytes": 1048576
+  },
+  "links": {
+    "allowRelative": false,
+    "allowedRelativeExtensions": [".md", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg"],
+    "forbidTraversal": true,
+    "forbidProtocols": ["javascript:", "data:", "vbscript:", "file:"],
+    "forbidEmptyPath": true
+  },
+  "encoding": {
+    "requireUtf8": true,
+    "allowBom": false,
+    "allowedLineEndings": ["LF"]
+  },
+  "exitCodes": {
+    "OK": 0,
+    "VALIDATION": 1,
+    "USAGE": 2,
+    "FILE_READ": 3,
+    "FRONTMATTER": 4,
+    "INVALID_PATH": 5,
+    "SLUG": 6,
+    "INDEX": 7
+  }
+}
