@@ -1,0 +1,64 @@
+{
+  "schemaVersion": "1.0.0",
+  "indexSchemaVersion": "1.1.0",
+  "generatedAt": "2026-11-26",
+  "output": {
+    "indexJson": "content/index.json",
+    "indexMarkdown": "docs/index.md",
+    "categoriesDir": "docs/categories",
+    "tagsDir": "docs/tags"
+  },
+  "slug": {
+    "asciiPattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+    "maxPageSlugLength": 120,
+    "hashFallbackLength": 8
+  },
+  "title": {
+    "punctuationPattern": "[\\u3000-\\u303F\\uFF00-\\uFFEF<>|*?\"'\\\\^`~\\[\\]{}()《》【】「」『』：；，。！？、—…]+"
+  },
+  "review": {
+    "markerOnly": true,
+    "rewriteContent": false,
+    "quarantineSeverity": "high",
+    "severityRank": {
+      "low": 1,
+      "medium": 2,
+      "high": 3
+    },
+    "maxPhraseMatchesPerDocument": 24,
+    "maxBrokenLinksPerDocument": 24,
+    "maxPunctuationChars": 16
+  },
+  "highRiskPhrases": [
+    {
+      "code": "GAMBLING_PROMO",
+      "label": "赌博引流与高回报承诺",
+      "severity": "high",
+      "pattern": "稳台购彩|稳赚不赔|带赚包赔|稳赚|包赔|必中|稳赢|上分即送|笔笔返|赔率|上分|下分|提分|返水|返利|带赚|私彩|外围|庄家|投注|博彩|赌博|注册送|邀请码|计划软件|计划导师|料王|精准预测"
+    },
+    {
+      "code": "LOTTERY_BRANDING",
+      "label": "彩种与预测类高风险营销",
+      "severity": "high",
+      "pattern": "彩神|大发|快3|pk10|PK10|极速赛车|大小单双|三分彩|六合彩|北京赛车|幸运飞艇|腾讯分分彩"
+    },
+    {
+      "code": "GUARANTEED_RETURN",
+      "label": "保本保收益措辞",
+      "severity": "high",
+      "pattern": "轻松上岸|稳收|保本|零风险|无风险|稳获利|稳收益|躺赚|日进斗金|暴富|内部计划|漏洞|稳单"
+    },
+    {
+      "code": "URGENCY_PRESSURE",
+      "label": "限时催促与社群导流",
+      "severity": "medium",
+      "pattern": "万人群聊|免费技巧|限时|立即注册|马上提现|秒到|开户链接|客服微信|加微信|拉群|导师带单"
+    }
+  ],
+  "brokenLinks": {
+    "marker": "BROKEN_LINK",
+    "forbiddenProtocols": ["javascript:", "data:", "vbscript:", "file:"],
+    "allowedRelativeExtensions": [".md", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg"],
+    "flagSuspiciousUnicodeHost": true
+  }
+}

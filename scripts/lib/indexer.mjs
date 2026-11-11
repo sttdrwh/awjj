@@ -2,7 +2,8 @@
  * Article index construction and deterministic JSON serialization.
  *
  * Reads migrated Markdown articles with frontmatter, normalizes categories,
- * and produces a reproducible index document with stable ordering.
+ * attaches non-destructive review markers, and produces a reproducible index
+ * document with stable ordering.
  */
 import fs from 'node:fs';
 import path from 'node:path';
