@@ -8,9 +8,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { IndexSerializationError } from './errors.mjs';
-import { normalizeCategory, normalizeCategories } from './slug.mjs';
+import { normalizeCategory, normalizeCategories, toAsciiSlug } from './slug.mjs';
 import { normalizePath, safeJoin } from './paths.mjs';
 import { parseMarkdownDocument, readMarkdownFile } from './parser.mjs';
+import { assessDocumentSafety, pageSlugFor, resolveRules } from './safety.mjs';
+import { atomicWrite } from './writer.mjs';
 
 export const INDEX_SCHEMA_VERSION = '1.0.0';
 
