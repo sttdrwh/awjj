@@ -14,10 +14,37 @@ import { parseMarkdownDocument, readMarkdownFile } from './parser.mjs';
 import { assessDocumentSafety, pageSlugFor, resolveRules } from './safety.mjs';
 import { atomicWrite } from './writer.mjs';
 
-export const INDEX_SCHEMA_VERSION = '1.0.0';
+export const INDEX_SCHEMA_VERSION = '1.1.0';
+export const DEFAULT_RULES_PATH = 'config/index-rules.json';
+
+/** Load index generation rules from a root-relative JSON config. */
+export function loadIndexRules(rootDir, relativePath = DEFAULT_RULES_PATH) {
+  const full = safeJoin(rootDir, relativePath);
+  try {
+    return JSON.parse(fs.readFileSync(full, 'utf8'));
+  } catch (cause) {
+    throw new IndexSerializationError(`Unable to load index rules: ${relativePath}`, { path: relativePath, cause });
+  }
+}
+
+/** Extract normalized tag list from frontmatter (string, array, or legacy tag). */
+export function extractTags(frontmatter) {
+  const fm = frontmatter ?? {};
+  const raw = Array.isArray(fm.tags) ? fm.tags : fm.tag ? [fm.tag] : [];
+  const tags = [];
+  const seen = new Set();
+  for (const item of raw) {
+    if (typeof item !== 'string') continue;
+    const value = item.trim().replace(/\s+/gu, ' ');
+    if (value === '' || seen.has(value)) continue;
+    seen.add(value);
+    tags.push(value);
+  }
+  return tags.sort((a, b) => a.localeCompare(b, 'zh-CN'));
+}
 
 /** Build a canonical index entry from a parsed Markdown document. */
-export function buildIndexEntry(doc, relativePath) {
+export function buildIndexEntry(doc, relativePath, { text = doc.body, rules = {}, rootDir = null, duplicateTitles = [] } = {}) {
   const fm = doc.frontmatter ?? {};
   const rawCategory = fm.category ?? fm.tag ?? fm.column;
   const category = normalizeCategory(typeof rawCategory === 'string' ? rawCategory : '未分类');
