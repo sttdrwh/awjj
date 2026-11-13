@@ -85,6 +85,7 @@ export function buildIndexEntry(doc, relativePath, { text = doc.body, rules = {}
     tag: fm.tag ?? null,
     column: fm.column ?? null,
     category,
+    tags: extractTags(fm),
     path: normalizePath(relativePath),
     source_path: fm.source_path ?? null,
     source_sha256: fm.source_sha256 ?? null,
@@ -93,6 +94,7 @@ export function buildIndexEntry(doc, relativePath, { text = doc.body, rules = {}
     linkCounts: doc.linkCounts,
     digestItemCount: doc.digest.itemCount,
     categories: doc.digest.categories,
+    review,
   };
 }
 
