@@ -220,11 +220,22 @@ export function buildIndex(rootDir, {
       return acc;
     }, {}),
   );
+  const tagCounts = {};
+  for (const entry of entries) {
+    for (const tag of entry.tags) tagCounts[tag] = (tagCounts[tag] ?? 0) + 1;
+  }
+  const categorySlugs = Object.fromEntries(Object.keys(categoryCounts).sort().map((name) => [name, pageSlugFor(name, { used: usedCategorySlugs, rules: cfg })]));
+  const tagSlugs = Object.fromEntries(Object.keys(tagCounts).sort().map((name) => [name, pageSlugFor(name, { used: usedTagSlugs, rules: cfg })]));
+  const reviewSummary = buildReviewSummaryFromEntries(entries);
+
   const index = {
     schemaVersion: INDEX_SCHEMA_VERSION,
     generatedAt,
     articleCount: entries.length,
     categories: categoryCounts,
+    categorySlugs,
+    tags: tagCounts,
+    tagSlugs,
     digestCategories,
     bySlug: Object.fromEntries(entries.map((entry) => [entry.slug, entry.path])),
     entries,
