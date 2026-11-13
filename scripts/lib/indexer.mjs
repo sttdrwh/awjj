@@ -202,10 +202,10 @@ export function buildIndex(rootDir, {
       }
       seenIndexSlugs.add(indexSlug);
     }
-    seenSlugs.add(entry.slug);
+    entry.indexSlug = indexSlug;
     entries.push(entry);
   }
-  entries.sort((a, b) => String(a.slug).localeCompare(String(b.slug)));
+  entries.sort((a, b) => String(a.indexSlug).localeCompare(String(b.indexSlug)));
   const categoryCounts = normalizeCategories(
     entries.reduce((acc, entry) => {
       acc[entry.category] = (acc[entry.category] ?? 0) + 1;
