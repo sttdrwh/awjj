@@ -132,9 +132,9 @@ export function buildIndex(rootDir, {
 } = {}) {
   const cfg = resolveRules(rules ?? loadIndexRules(rootDir, rulesPath));
   const files = listMarkdownFiles(rootDir, relativeDir);
-  const entries = [];
+  const parsedDocs = [];
   const errors = [];
-  const seenSlugs = new Set();
+  const titleGroups = new Map();
   for (const relativePath of files) {
     const fullPath = safeJoin(rootDir, relativePath);
     let file;
