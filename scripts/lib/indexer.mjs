@@ -154,10 +154,53 @@ export function buildIndex(rootDir, {
       errors.push(error.message);
       continue;
     }
-    const entry = buildIndexEntry(doc, relativePath);
-    if (seenSlugs.has(entry.slug)) {
+    const title = String(doc.frontmatter?.title ?? doc.title).trim();
+    if (title !== '') {
+      const group = titleGroups.get(title) ?? [];
+      group.push(relativePath);
+      titleGroups.set(title, group);
+    }
+    parsedDocs.push({ doc, relativePath, text: file.text });
+  }
+  const duplicateTitleByPath = new Map();
+  for (const [title, paths] of titleGroups) {
+    if (paths.length < 2) continue;
+    for (const relativePath of paths) {
+      const others = paths.filter((other) => other !== relativePath);
+      duplicateTitleByPath.set(relativePath, { title, conflicts: others });
+    }
+  }
+  const entries = [];
+  const seenSlugs = new Set();
+  const seenIndexSlugs = new Set();
+  const usedCategorySlugs = new Set();
+  const usedTagSlugs = new Set();
+  for (const { doc, relativePath, text } of parsedDocs) {
+    const dup = duplicateTitleByPath.get(relativePath);
+    const entry = buildIndexEntry(doc, relativePath, {
+      text,
+      rules: cfg,
+      rootDir,
+      duplicateTitles: dup ? [{ title: dup.title, conflicts: dup.conflicts }] : [],
+    });
+    if (entry.slug && seenSlugs.has(entry.slug)) {
       errors.push(`Duplicate slug in index: ${entry.slug} (${relativePath})`);
-      continue;
+      entry.review.markers.push({ code: 'DUPLICATE_SLUG', severity: 'high', label: '重复 slug' });
+      entry.review.reviewRequired = true;
+      entry.indexSlug = null;
+    } else if (entry.slug) {
+      seenSlugs.add(entry.slug);
+    }
+    const baseSlug = entry.indexSlug ?? (entry.slug ? toAsciiSlug(entry.slug) : '') ?? '';
+    let indexSlug = pageSlugFor(baseSlug || entry.title || relativePath, { used: seenIndexSlugs, rules: cfg });
+    if (entry.indexSlug && indexSlug !== entry.indexSlug) {
+      indexSlug = pageSlugFor(baseSlug, { used: new Set(), rules: cfg });
+      let suffix = 2;
+      while (seenIndexSlugs.has(indexSlug)) {
+        indexSlug = pageSlugFor(`${baseSlug}-${suffix}`, { used: new Set(), rules: cfg });
+        suffix += 1;
+      }
+      seenIndexSlugs.add(indexSlug);
     }
     seenSlugs.add(entry.slug);
     entries.push(entry);
