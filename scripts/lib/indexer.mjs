@@ -237,10 +237,40 @@ export function buildIndex(rootDir, {
     tags: tagCounts,
     tagSlugs,
     digestCategories,
-    bySlug: Object.fromEntries(entries.map((entry) => [entry.slug, entry.path])),
+    bySlug: Object.fromEntries(entries.filter((e) => e.slug && e.indexSlug).map((entry) => [entry.slug, entry.path])),
+    reviewSummary,
     entries,
   };
   return { index, errors };
+}
+
+function buildReviewSummaryFromEntries(entries) {
+  const summary = {
+    reviewRequiredCount: 0,
+    quarantinedCount: 0,
+    duplicateTitleCount: 0,
+    duplicateSlugCount: 0,
+    nonAsciiSlugCount: 0,
+    specialPunctuationCount: 0,
+    brokenLinkCount: 0,
+    highRiskPhraseCount: 0,
+    markerCounts: {},
+  };
+  for (const entry of entries) {
+    const review = entry.review ?? {};
+    if (review.reviewRequired) summary.reviewRequiredCount += 1;
+    if (review.quarantined) summary.quarantinedCount += 1;
+    summary.brokenLinkCount += review.brokenLinks?.length ?? 0;
+    summary.highRiskPhraseCount += review.highRiskPhrases?.length ?? 0;
+    const codes = new Set((review.markers ?? []).map((m) => m.code));
+    if (codes.has('DUPLICATE_TITLE')) summary.duplicateTitleCount += 1;
+    if (codes.has('DUPLICATE_SLUG')) summary.duplicateSlugCount += 1;
+    if (codes.has('NON_ASCII_SLUG')) summary.nonAsciiSlugCount += 1;
+    if (codes.has('SPECIAL_PUNCTUATION')) summary.specialPunctuationCount += 1;
+    for (const code of codes) summary.markerCounts[code] = (summary.markerCounts[code] ?? 0) + 1;
+  }
+  summary.markerCounts = Object.fromEntries(Object.keys(summary.markerCounts).sort().map((key) => [key, summary.markerCounts[key]]));
+  return summary;
 }
 
 /** Serialize an index to deterministic, newline-terminated JSON. */
