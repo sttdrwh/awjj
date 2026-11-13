@@ -285,10 +285,9 @@ export function serializeIndex(index) {
   }
 }
 
-/** Write an index atomically to a root-relative path. */
+/** Write an index atomically to a root-relative path, retaining prior output on failure. */
 export function writeIndex(rootDir, relativePath, index) {
   const json = serializeIndex(index);
-  const target = safeJoin(rootDir, relativePath);
   try {
     fs.mkdirSync(path.dirname(target), { recursive: true });
     const temp = `${target}.tmp`;
