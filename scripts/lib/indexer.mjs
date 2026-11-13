@@ -121,9 +121,16 @@ export function listMarkdownFiles(rootDir, relativeDir = '.') {
 
 /**
  * Build the article index from a directory of frontmatter-bearing Markdown files.
- * Returns { index, errors } without throwing on per-document failures.
+ * Returns { index, errors } without throwing on per-document failures. Review
+ * markers are additive only: they never alter source documents.
  */
-export function buildIndex(rootDir, { relativeDir = 'docs/articles', generatedAt = '2026-11-04' } = {}) {
+export function buildIndex(rootDir, {
+  relativeDir = 'docs/articles',
+  generatedAt = '2026-11-26',
+  rules = null,
+  rulesPath = DEFAULT_RULES_PATH,
+} = {}) {
+  const cfg = resolveRules(rules ?? loadIndexRules(rootDir, rulesPath));
   const files = listMarkdownFiles(rootDir, relativeDir);
   const entries = [];
   const errors = [];
