@@ -48,10 +48,39 @@ export function buildIndexEntry(doc, relativePath, { text = doc.body, rules = {}
   const fm = doc.frontmatter ?? {};
   const rawCategory = fm.category ?? fm.tag ?? fm.column;
   const category = normalizeCategory(typeof rawCategory === 'string' ? rawCategory : '未分类');
+  const cfg = resolveRules(rules);
+  const safety = assessDocumentSafety({
+    text,
+    doc,
+    relativePath,
+    rootDir,
+    rules: cfg,
+  });
+  const review = {
+    reviewRequired: safety.reviewRequired || duplicateTitles.length > 0,
+    quarantined: safety.quarantined,
+    severity: duplicateTitles.length > 0 && cfg.review.severityRank[cfg.review.quarantineSeverity] <= (cfg.review.severityRank.medium ?? 2)
+      ? 'medium'
+      : safety.severity,
+    markerOnly: cfg.review.markerOnly,
+    contentModified: false,
+    markers: [...safety.markers],
+    highRiskPhrases: safety.highRiskPhrases,
+    brokenLinks: safety.brokenLinks,
+    duplicateTitles,
+    nonAsciiChars: safety.slugInfo.nonAsciiChars,
+    specialPunctuation: safety.punctuation,
+  };
+  if (duplicateTitles.length > 0 && !review.markers.some((m) => m.code === 'DUPLICATE_TITLE')) {
+    review.markers.push({ code: 'DUPLICATE_TITLE', severity: 'medium', label: '重复标题', titles: duplicateTitles });
+  }
+  const slug = typeof fm.slug === 'string' && fm.slug !== '' ? fm.slug : null;
+  const indexSlug = slug && safety.slugInfo.valid ? slug : null;
   return {
     id: fm.id ?? null,
     title: fm.title ?? doc.title,
-    slug: fm.slug ?? null,
+    slug,
+    indexSlug,
     year: fm.year ?? null,
     tag: fm.tag ?? null,
     column: fm.column ?? null,
