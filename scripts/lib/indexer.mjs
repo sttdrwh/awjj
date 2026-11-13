@@ -289,12 +289,9 @@ export function serializeIndex(index) {
 export function writeIndex(rootDir, relativePath, index) {
   const json = serializeIndex(index);
   try {
-    fs.mkdirSync(path.dirname(target), { recursive: true });
-    const temp = `${target}.tmp`;
-    fs.writeFileSync(temp, json, 'utf8');
-    fs.renameSync(temp, target);
+    return atomicWrite(rootDir, relativePath, json);
   } catch (cause) {
-    throw new IndexSerializationError(`Unable to write index: ${relativePath}`, { path: relativePath, cause });
+    throw new IndexSerializationError(cause.message, { path: relativePath, cause });
   }
   return { path: normalizePath(relativePath), bytes: Buffer.byteLength(json, 'utf8') };
 }
