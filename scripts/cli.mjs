@@ -7,7 +7,7 @@
  *   validate  [--refresh]      Validate legacy baseline conventions
  *   migrate   [--dry-run]      Migrate root documents to docs/articles/2026
  *   verify                     Verify migration map and migrated articles
- *   index     [--check]        Build or verify content/index.json
+ *   index     [--check]        Build or verify index JSON and generated pages
  *   audit                      Alias of validate
  *
  * Exit codes:
