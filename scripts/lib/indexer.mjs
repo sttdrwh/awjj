@@ -293,5 +293,4 @@ export function writeIndex(rootDir, relativePath, index) {
   } catch (cause) {
     throw new IndexSerializationError(cause.message, { path: relativePath, cause });
   }
-  return { path: normalizePath(relativePath), bytes: Buffer.byteLength(json, 'utf8') };
 }
