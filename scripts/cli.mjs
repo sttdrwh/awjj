@@ -18,7 +18,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { EXIT_CODES, UsageError, exitCodeFor, formatError } from './lib/errors.mjs';
-import { buildIndex, serializeIndex, writeIndex } from './lib/indexer.mjs';
+import { buildIndex, loadIndexRules, serializeIndex } from './lib/indexer.mjs';
+import { buildGeneratedPages } from './lib/pages.mjs';
 import { safeJoin } from './lib/paths.mjs';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
