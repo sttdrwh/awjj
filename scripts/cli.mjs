@@ -21,6 +21,7 @@ import { EXIT_CODES, UsageError, exitCodeFor, formatError } from './lib/errors.m
 import { buildIndex, loadIndexRules, serializeIndex } from './lib/indexer.mjs';
 import { buildGeneratedPages } from './lib/pages.mjs';
 import { safeJoin } from './lib/paths.mjs';
+import { atomicWriteBatch, serializeJson } from './lib/writer.mjs';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const INDEX_PATH = path.join(ROOT, 'content', 'index.json');
