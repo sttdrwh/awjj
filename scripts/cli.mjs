@@ -144,7 +144,9 @@ async function runCommand(parsed) {
         return EXIT_CODES.OK;
       }
       case 'index': {
-        const { index, errors } = buildIndex(ROOT);
+        const rules = loadIndexRules(ROOT);
+        const output = rules.output ?? {};
+        const { index, errors } = buildIndex(ROOT, { rules });
         if (errors.length > 0) {
           console.error('Index build failed:');
           for (const error of errors) console.error(`  - ${error}`);
