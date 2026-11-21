@@ -152,6 +152,11 @@ async function runCommand(parsed) {
           for (const error of errors) console.error(`  - ${error}`);
           return EXIT_CODES.VALIDATION;
         }
+        const indexJsonPath = output.indexJson ?? 'content/index.json';
+        const expected = [
+          { path: indexJsonPath, content: serializeIndex(index) },
+          ...buildGeneratedPages(index, { output }),
+        ];
         if (parsed.check) {
           const existing = readJson(INDEX_PATH, { required: false });
           if (!existing) {
