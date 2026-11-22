@@ -158,10 +158,16 @@ async function runCommand(parsed) {
           ...buildGeneratedPages(index, { output }),
         ];
         if (parsed.check) {
-          const existing = readJson(INDEX_PATH, { required: false });
-          if (!existing) {
-            console.error(`Index check failed: ${path.relative(ROOT, INDEX_PATH)} is missing`);
-            return EXIT_CODES.INDEX;
+          for (const item of expected) {
+            const existingPath = safeJoin(ROOT, item.path);
+            if (!fs.existsSync(existingPath)) {
+              console.error(`Index check failed: ${item.path} is missing; run "npm run index"`);
+              return EXIT_CODES.INDEX;
+            }
+            if (fs.readFileSync(existingPath, 'utf8') !== item.content) {
+              console.error(`Index check failed: ${item.path} is out of date; run "npm run index"`);
+              return EXIT_CODES.INDEX;
+            }
           }
           if (serializeIndex(existing) !== serializeIndex(index)) {
             console.error('Index check failed: content/index.json is out of date; run "npm run index"');
