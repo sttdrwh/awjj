@@ -172,8 +172,16 @@ async function runCommand(parsed) {
           console.log(`Index verified: ${index.articleCount} articles, ${expected.length} artifacts`);
           return EXIT_CODES.OK;
         }
-        const written = writeIndex(ROOT, 'content/index.json', index);
-        console.log(`Wrote ${written.path}: ${index.articleCount} articles (${written.bytes} bytes)`);
+        const result = atomicWriteBatch(ROOT, expected, {
+          validate: (relativePath, content) => {
+            if (typeof content !== 'string' || content.trim() === '') {
+              throw new Error(`Empty generated artifact: ${relativePath}`);
+            }
+          },
+        });
+        const summary = index.reviewSummary;
+        console.log(`Wrote ${result.written.length} artifacts (${result.bytes} bytes): ${index.articleCount} articles`);
+        console.log(`Review markers: ${summary.reviewRequiredCount} flagged, ${summary.quarantinedCount} quarantined, ${summary.highRiskPhraseCount} high-risk phrases, ${summary.brokenLinkCount} broken links`);
         return EXIT_CODES.OK;
       }
       default:
